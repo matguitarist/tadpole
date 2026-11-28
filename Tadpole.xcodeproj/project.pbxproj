@@ -18,6 +18,7 @@
 		53E4F1BF012EEA3A6155ADC1 /* CollectionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D33E80D078054887EDFAC9C9 /* CollectionsView.swift */; };
 		5C215760DDDC2E75D01BF36C /* MenuBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54342D908BE7F55F92B180AC /* MenuBar.swift */; };
 		5FA851D45F5C574FF4D72ADD /* SetupAssistant.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D4E5A6578E7CC8040AF03A3 /* SetupAssistant.swift */; };
+		614069FADF304302A08917F7 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 327F6FE75439C4AD1945DE6F /* AppIcon.icon */; };
 		65E810B669DD7311FB02651F /* AppModel+Requirements.swift in Sources */ = {isa = PBXBuildFile; fileRef = BED19FD627256BC0582B3DB9 /* AppModel+Requirements.swift */; };
 		69171DB21B19277C2C3F6EB0 /* TadpoleCore in Frameworks */ = {isa = PBXBuildFile; productRef = EBB45E710700B5463F0A3482 /* TadpoleCore */; };
 		6BE89967EAAD84EFD37CF73C /* AppUpdater.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A14F14F59621F35B8ACBFBE /* AppUpdater.swift */; };
@@ -61,6 +62,7 @@
 		200CC654C7BA034F75D9FAB1 /* SavesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavesView.swift; sourceTree = "<group>"; };
 		2A14F14F59621F35B8ACBFBE /* AppUpdater.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppUpdater.swift; sourceTree = "<group>"; };
 		2E9CB159921A67A21F95BBBB /* AppModel+Saves.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppModel+Saves.swift"; sourceTree = "<group>"; };
+		327F6FE75439C4AD1945DE6F /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 		36174C53F93B04A0EC3C4486 /* TadpoleApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TadpoleApp.swift; sourceTree = "<group>"; };
 		36AAAAE6A42734509344D9B7 /* AppCommands.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppCommands.swift; sourceTree = "<group>"; };
 		3BAF40FB04F9897722528FBF /* HelpView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelpView.swift; sourceTree = "<group>"; };
@@ -137,6 +139,7 @@
 			isa = PBXGroup;
 			children = (
 				36AAAAE6A42734509344D9B7 /* AppCommands.swift */,
+				327F6FE75439C4AD1945DE6F /* AppIcon.icon */,
 				0CA14DF102BC1312B051ADDB /* AppMenus.swift */,
 				14ED628E94AA4479EADA1DFF /* AppModel.swift */,
 				A7409FB401E6011ADF7EC422 /* AppModel+Nexus.swift */,
@@ -247,6 +250,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				614069FADF304302A08917F7 /* AppIcon.icon in Resources */,
 				325218FC30F98914C997C547 /* Assets.xcassets in Resources */,
 				B6CB902A2D7BF38A18F54F29 /* InfoPlist.xcstrings in Resources */,
 				6EF5CFC40D58997B66221F5D /* Localizable.xcstrings in Resources */,
