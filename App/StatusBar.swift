@@ -42,7 +42,7 @@ private struct DownloadsIndicator: View {
     var body: some View {
         let active = model.downloads.filter { !$0.isFinished }
         let failed = model.downloads.filter { item in
-            if case .failed = item.state { return !model.dismissedDownloadFailures.contains(item.id) }
+            if case .failed = item.state { return !item.isFromEarlierLaunch && !model.dismissedDownloadFailures.contains(item.id) }
             return false
         }
         if !active.isEmpty {

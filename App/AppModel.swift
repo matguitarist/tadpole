@@ -40,7 +40,8 @@ final class AppModel {
     // Nexus (AppModel+Nexus.swift)
     var nexusAPIKey: String?
     var nexusAccount: NexusAccount = .none
-    var downloads: [DownloadItem] = []
+    /// Kept between launches (AppModel+Nexus).
+    var downloads: [DownloadItem] = AppModel.loadDownloads()
     @ObservationIgnored let downloadSlots = DownloadSlots(limit: 3)
     /// A page to show in the Nexus browser window.
     var browserRequest: BrowserRequest?

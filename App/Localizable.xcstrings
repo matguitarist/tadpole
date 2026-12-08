@@ -94,6 +94,16 @@
         }
       }
     },
+    "Stopped when Tadpole quit. Download it again." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrêté quand Tadpole a quitté. Téléchargez-le de nouveau."
+          }
+        }
+      }
+    },
     "This archive tries to write outside its folder (“%@”), so nothing was unpacked." : {
       "localizations" : {
         "fr" : {

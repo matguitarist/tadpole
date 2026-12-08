@@ -320,7 +320,7 @@ extension AppModel {
             return show("Nexus API Key Needed", String(localized: "Add your personal Nexus Mods API key in Settings to download mods."))
         }
         let item = DownloadItem(title: title ?? String(localized: "Nexus mod \(modID)"))
-        downloads.insert(item, at: 0)
+        addDownload(item)
         let client = nexusClient
         if title == nil {
             Task { if let name = try? await client.modName(modID) { item.title = name } }
@@ -359,7 +359,7 @@ extension AppModel {
     /// An archive downloaded directly in the browser ("Manual download").
     func installBrowserDownload(_ file: URL) {
         let item = DownloadItem(title: file.lastPathComponent)
-        downloads.insert(item, at: 0)
+        addDownload(item)
         browserFinished()
         Task { await installDownloaded(file, item: item, origin: nil) }
     }
@@ -385,6 +385,31 @@ extension AppModel {
 
     func clearFinishedDownloads() {
         downloads.removeAll { $0.isFinished }
+        saveDownloads()
+    }
+
+    /// Test copies (TADPOLE_BG3_DOCUMENTS) keep theirs next to their game folder.
+    static var downloadsFile: URL {
+        if let override = ProcessInfo.processInfo.environment["TADPOLE_BG3_DOCUMENTS"], !override.isEmpty {
+            return URL(filePath: override).deletingLastPathComponent().appending(path: "tadpole-downloads.json")
+        }
+        return URL.applicationSupportDirectory.appending(path: "Tadpole/downloads.json")
+    }
+
+    /// The list from the last launch.
+    static func loadDownloads() -> [DownloadItem] {
+        DownloadHistory.load(from: downloadsFile).entries.map(DownloadItem.init)
+    }
+
+    func saveDownloads() {
+        try? DownloadHistory(entries: downloads.map(\.entry)).save(to: Self.downloadsFile)
+    }
+
+    /// Adds a download at the top of the list, saved as it goes.
+    func addDownload(_ item: DownloadItem) {
+        item.onChange = { [weak self] in self?.saveDownloads() }
+        downloads.insert(item, at: 0)
+        saveDownloads()
     }
 
     static func describe(_ error: Error) -> String {
@@ -447,10 +472,16 @@ final class DownloadItem: Identifiable {
     }
 
     let id = UUID()
-    var title: String
-    var state: State = .waiting
+    var title: String { didSet { onChange?() } }
+    var state: State = .waiting { didSet { if state != oldValue { onChange?() } } }
     var progress = 0.0
+    /// When it started, kept with the list.
+    let date: Date
+    /// From an earlier launch: listed, but its failure isn't news (StatusBar).
+    private(set) var isFromEarlierLaunch = false
     @ObservationIgnored var task: Task<Void, Never>?
+    /// Saves the downloads list (AppModel.saveDownloads).
+    @ObservationIgnored var onChange: (() -> Void)?
 
     /// Until it starts installing (an install isn't stopped halfway).
     var canCancel: Bool {
@@ -461,8 +492,33 @@ final class DownloadItem: Identifiable {
         task?.cancel()
     }
 
-    init(title: String) {
+    init(title: String, state: State = .waiting, date: Date = .now) {
         self.title = title
+        self.state = state
+        self.date = date
+    }
+
+    /// A download from the list kept from an earlier launch.
+    convenience init(_ entry: DownloadHistory.Entry) {
+        let state: State = switch entry.outcome {
+        case .installed(let names): .installed(names)
+        case .failed(let message): .failed(message)
+        case .cancelled: .cancelled
+        case .interrupted: .failed(String(localized: "Stopped when Tadpole quit. Download it again."))
+        }
+        self.init(title: entry.title, state: state, date: entry.date)
+        isFromEarlierLaunch = true
+    }
+
+    /// What the list keeps: one still running counts as stopped, should Tadpole quit before it ends.
+    var entry: DownloadHistory.Entry {
+        let outcome: DownloadHistory.Outcome = switch state {
+        case .installed(let names): .installed(names)
+        case .failed(let message): .failed(message)
+        case .cancelled: .cancelled
+        case .waiting, .starting, .downloading, .installing: .interrupted
+        }
+        return DownloadHistory.Entry(title: title, outcome: outcome, date: date)
     }
 
     var isInstalled: Bool { if case .installed = self.state { true } else { false } }

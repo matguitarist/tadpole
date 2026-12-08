@@ -848,3 +848,36 @@ import Testing
         #expect(ScriptExtender.reasons(for: [user]).isEmpty)
     }
 }
+
+@Suite struct DownloadHistoryTests {
+    private func file() -> URL {
+        FileManager.default.temporaryDirectory.appending(path: "tadpole-\(UUID().uuidString)/downloads.json")
+    }
+
+    @Test func keepsEveryOutcomeAcrossASaveAndALoad() throws {
+        let url = file()
+        let history = DownloadHistory(entries: [
+            .init(title: "A", outcome: .installed(["A", "A Patch"]), date: Date(timeIntervalSince1970: 1)),
+            .init(title: "B", outcome: .failed("Nexus said no."), date: Date(timeIntervalSince1970: 2)),
+            .init(title: "C", outcome: .cancelled, date: Date(timeIntervalSince1970: 3)),
+            .init(title: "D", outcome: .interrupted, date: Date(timeIntervalSince1970: 4)),
+        ])
+        try history.save(to: url)
+        #expect(DownloadHistory.load(from: url) == history)
+    }
+
+    @Test func aMissingOrBrokenFileIsAnEmptyList() throws {
+        let url = file()
+        #expect(DownloadHistory.load(from: url).entries.isEmpty)
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data("not json".utf8).write(to: url)
+        #expect(DownloadHistory.load(from: url).entries.isEmpty)
+    }
+
+    @Test func keepsOnlyTheNewest() {
+        let entries = (0..<(DownloadHistory.limit + 5)).map { DownloadHistory.Entry(title: "\($0)", outcome: .cancelled) }
+        let history = DownloadHistory(entries: entries)
+        #expect(history.entries.count == DownloadHistory.limit)
+        #expect(history.entries.first?.title == "0")
+    }
+}
