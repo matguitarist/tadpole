@@ -12,7 +12,12 @@ final class AppModel {
     static let shared = AppModel()
 
     let paths = GamePaths()
-    private(set) var mods: [PakMod] = []
+    private(set) var mods: [PakMod] = [] {
+        didSet { refreshScriptExtenderReasons() }
+    }
+    /// Why each installed mod (by id) needs the Script Extender: kept up to date with the mods and their Nexus
+    /// requirements (AppModel+Nexus).
+    var scriptExtenderReasons: [String: ScriptExtenderReason] = [:]
     private(set) var settings: ModSettings?
     /// Why the mod list can't be shown (the game never ran, unreadable file…).
     private(set) var blocker: Blocker?
@@ -76,7 +81,9 @@ final class AppModel {
     var lastAutoBackup: Date?
     var showProfiles = false
     /// Nexus mods' requirements, by mod (AppModel+Requirements).
-    var nexusRequirements: [Int: [NexusRequirement]] = [:]
+    var nexusRequirements: [Int: [NexusRequirement]] = [:] {
+        didSet { refreshScriptExtenderReasons() }
+    }
     var scriptExtenderState = ScriptExtenderState.notInstalled
     /// What's being done (downloading, installing…), shown in Settings.
     var scriptExtenderTask: String?

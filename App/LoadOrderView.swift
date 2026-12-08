@@ -303,7 +303,7 @@ private struct ModRow: View {
     }
 
     private var hasBadges: Bool {
-        model.isFromModIO(mod) || mod.usesScriptExtender || !problems.isEmpty
+        model.isFromModIO(mod) || model.scriptExtenderReason(for: mod) != nil || !problems.isEmpty
             || model.update(forPak: mod.file.lastPathComponent) != nil
     }
 
@@ -313,8 +313,8 @@ private struct ModRow: View {
             Badge(text: "mod.io", color: .teal)
                 .help("Installed by the game's own mod manager (mod.io). Update or remove it there: the game manages its file.")
         }
-        if mod.usesScriptExtender {
-            ScriptExtenderBadge(mod: mod)
+        if let reason = model.scriptExtenderReason(for: mod) {
+            ScriptExtenderBadge(mod: mod, reason: reason)
         }
         if let update = model.update(forPak: mod.file.lastPathComponent) {
             Button {
@@ -360,6 +360,7 @@ private struct MissingRow: View {
 private struct ScriptExtenderBadge: View {
     @Environment(AppModel.self) private var model
     let mod: PakMod
+    let reason: ScriptExtenderReason
 
     var body: some View {
         let status = model.scriptExtenderIsActive ? model.scriptStatus(of: mod) : nil
@@ -373,7 +374,7 @@ private struct ScriptExtenderBadge: View {
             Badge(text: String(localized: "Script Extender"), color: .purple)
         }
         .font(.caption2)
-        .help(help(status))
+        .help([help(status), reason.explanation].compactMap { $0 }.joined(separator: " "))
     }
 
     private func help(_ status: ScriptExtenderLog.ScriptStatus?) -> String {

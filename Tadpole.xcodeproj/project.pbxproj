@@ -15,6 +15,7 @@
 		33311F9622D0B1CE00A9F090 /* AppModel+Profiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EB27333159DA9C843DF0FD3 /* AppModel+Profiles.swift */; };
 		3EBC1DE41E8CD533C56ACB6D /* ModDetails.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63C6AFA9CD28D4CDE673C0B9 /* ModDetails.swift */; };
 		44FB3DF4D98632AD329D284C /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10200E2F5FEB3C90CE52F6C /* SettingsView.swift */; };
+		469E018C582D57102780B597 /* ScriptExtenderReason+Text.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E6304E80C29ED20F12A9014 /* ScriptExtenderReason+Text.swift */; };
 		53E4F1BF012EEA3A6155ADC1 /* CollectionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D33E80D078054887EDFAC9C9 /* CollectionsView.swift */; };
 		5C215760DDDC2E75D01BF36C /* MenuBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54342D908BE7F55F92B180AC /* MenuBar.swift */; };
 		5FA851D45F5C574FF4D72ADD /* SetupAssistant.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D4E5A6578E7CC8040AF03A3 /* SetupAssistant.swift */; };
@@ -76,6 +77,7 @@
 		6FF049D60674E4F843F145D5 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		73B6D6AF9472BF19AFB575A4 /* AppModel+ScriptExtender.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppModel+ScriptExtender.swift"; sourceTree = "<group>"; };
 		781B4CEF8667B5CC1BF5A2CF /* AppModel+PlayReport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppModel+PlayReport.swift"; sourceTree = "<group>"; };
+		7E6304E80C29ED20F12A9014 /* ScriptExtenderReason+Text.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ScriptExtenderReason+Text.swift"; sourceTree = "<group>"; };
 		835B0CCBB246EF1DE111194D /* release-notes */ = {isa = PBXFileReference; lastKnownFileType = folder; path = "release-notes"; sourceTree = SOURCE_ROOT; };
 		84F71A329F8DF8CA9FFAD525 /* Tadpole.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Tadpole.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		8A9F40E2D996A82221043F75 /* Pictures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pictures.swift; sourceTree = "<group>"; };
@@ -170,6 +172,7 @@
 				6FF049D60674E4F843F145D5 /* RootView.swift */,
 				200CC654C7BA034F75D9FAB1 /* SavesView.swift */,
 				48F4451924A81D4D008C4C91 /* ScriptExtenderLogView.swift */,
+				7E6304E80C29ED20F12A9014 /* ScriptExtenderReason+Text.swift */,
 				168391B24282BA83A1A6F2BC /* ScriptExtenderSettings.swift */,
 				A10200E2F5FEB3C90CE52F6C /* SettingsView.swift */,
 				0D4E5A6578E7CC8040AF03A3 /* SetupAssistant.swift */,
@@ -292,6 +295,7 @@
 				E689F8C0142837009C6A5AAC /* RootView.swift in Sources */,
 				B226CCA138D7CEBD0397D135 /* SavesView.swift in Sources */,
 				A8C842707202500EBE58095C /* ScriptExtenderLogView.swift in Sources */,
+				469E018C582D57102780B597 /* ScriptExtenderReason+Text.swift in Sources */,
 				9866CB54B977050F40B310AE /* ScriptExtenderSettings.swift in Sources */,
 				44FB3DF4D98632AD329D284C /* SettingsView.swift in Sources */,
 				5FA851D45F5C574FF4D72ADD /* SetupAssistant.swift in Sources */,

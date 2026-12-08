@@ -83,9 +83,26 @@ extension AppModel {
         origins.installedModIDs(installedPaks: Set(mods.map(\.file.lastPathComponent)))
     }
 
-    /// Nexus mods whose installed .pak ships Script Extender scripts.
+    /// Nexus mods whose installed .pak needs the Script Extender, for whatever reason.
     var installedScriptExtenderModIDs: Set<Int> {
-        Set(mods.filter(\.usesScriptExtender).compactMap { origins.byPak[$0.file.lastPathComponent]?.modID })
+        Set(mods.filter { scriptExtenderReasons[$0.id] != nil }.compactMap { origins.byPak[$0.file.lastPathComponent]?.modID })
+    }
+
+    /// Why this installed mod needs the Script Extender, or nil when nothing says it does.
+    func scriptExtenderReason(for mod: PakMod) -> ScriptExtenderReason? {
+        scriptExtenderReasons[mod.id]
+    }
+
+    /// Its own scripts, its Nexus page's requirements (as far as they're loaded), and meta.lsx dependencies on a mod
+    /// that needs it.
+    func refreshScriptExtenderReasons() {
+        let needs = ScriptExtender.needs(requirements: nexusRequirements)
+        var byMod: [String: ScriptExtenderNeed] = [:]
+        for mod in mods {
+            if let modID = nexusOrigin(of: mod)?.modID, let need = needs[modID] { byMod[mod.id] = need }
+        }
+        let reasons = ScriptExtender.reasons(for: mods, nexusNeeds: byMod)
+        if reasons != scriptExtenderReasons { scriptExtenderReasons = reasons }
     }
 
     /// The installed .pak files that came from this Nexus mod.
@@ -176,6 +193,23 @@ extension AppModel {
                 for await page in group { if let page { nexusMods[page.modId] = page } }
             }
         }
+        await loadInstalledNexusRequirements()
+    }
+
+    /// What each installed Nexus mod's page requires, once per session: it tells which mods need the Script
+    /// Extender without shipping its scripts. Stored all at once, so the reasons are worked out once.
+    func loadInstalledNexusRequirements() async {
+        let ids = Array(Set(mods.compactMap { nexusOrigin(of: $0)?.modID })).filter { nexusRequirements[$0] == nil }.sorted()
+        guard !ids.isEmpty else { return }
+        let client = nexusClient
+        var fetched: [Int: [NexusRequirement]] = [:]
+        for start in stride(from: 0, to: ids.count, by: 4) {
+            await withTaskGroup(of: (Int, [NexusRequirement]?).self) { group in
+                for id in ids[start..<min(start + 4, ids.count)] { group.addTask { (id, try? await client.requirements(forMod: id)) } }
+                for await (id, requirements) in group { if let requirements { fetched[id] = requirements } }
+            }
+        }
+        if !fetched.isEmpty { nexusRequirements.merge(fetched) { _, new in new } }
     }
 
     /// Fetches a Nexus mod's page, files and requirements once (forced: again).

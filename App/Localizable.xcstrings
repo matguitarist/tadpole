@@ -54,6 +54,36 @@
         }
       }
     },
+    "It depends on %@, which needs the Script Extender." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il dépend de %@, qui a besoin du Script Extender."
+          }
+        }
+      }
+    },
+    "Its Nexus page lists the Script Extender as a requirement." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sa page Nexus cite le Script Extender comme prérequis."
+          }
+        }
+      }
+    },
+    "Its Nexus page requires %@, which needs the Script Extender." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sa page Nexus exige %@, qui a besoin du Script Extender."
+          }
+        }
+      }
+    },
     "Report a Problem…" : {
       "localizations" : {
         "fr" : {

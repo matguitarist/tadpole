@@ -809,3 +809,42 @@ import Testing
         #expect(FileDownloader.options.prefersSuggestedFilename)
     }
 }
+
+@Suite struct ScriptExtenderReasonTests {
+    /// More Spell Slots (from the sample meta.lsx) depends on ImprovedUI.
+    private func mod(_ name: String, uuid: String, dependsOn: [String] = [], scripts: Bool = false) throws -> PakMod {
+        var info = try ModuleInfo(meta: LSXDocument.parse(Data(Samples.metaLSX.utf8)))
+        info.uuid = uuid
+        info.name = name
+        info.dependencies = dependsOn.map { ModuleReference(uuid: $0, name: $0) }
+        return PakMod(file: URL(filePath: "/tmp/\(name).pak"), info: info, usesScriptExtender: scripts, error: nil)
+    }
+
+    @Test func aModThatDependsOnAScriptedModNeedsItToo() throws {
+        let library = try mod("Library", uuid: "aaaa", scripts: true)
+        let user = try mod("User", uuid: "bbbb", dependsOn: ["aaaa"])
+        let userOfUser = try mod("Chained", uuid: "cccc", dependsOn: ["bbbb"])
+        let plain = try mod("Plain", uuid: "dddd")
+        let reasons = ScriptExtender.reasons(for: [userOfUser, user, library, plain])
+        #expect(reasons[library.id] == .scripts)
+        #expect(reasons[user.id] == .dependency("Library"))
+        #expect(reasons[userOfUser.id] == .dependency("User"))
+        #expect(reasons[plain.id] == nil)
+    }
+
+    @Test func nexusRequirementsCountWhenThePakHasNoScripts() throws {
+        let listed = try mod("Listed", uuid: "aaaa")
+        let user = try mod("User", uuid: "bbbb", dependsOn: ["aaaa"])
+        let scripted = try mod("Scripted", uuid: "cccc", scripts: true)
+        let reasons = ScriptExtender.reasons(for: [listed, user, scripted],
+                                             nexusNeeds: [listed.id: .direct, scripted.id: .through("Other")])
+        #expect(reasons[listed.id] == .nexus(.direct))
+        #expect(reasons[user.id] == .dependency("Listed"))
+        #expect(reasons[scripted.id] == .scripts)
+    }
+
+    @Test func aDependencyThatIsntInstalledProvesNothing() throws {
+        let user = try mod("User", uuid: "bbbb", dependsOn: ["not-installed"])
+        #expect(ScriptExtender.reasons(for: [user]).isEmpty)
+    }
+}
