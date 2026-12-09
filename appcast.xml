@@ -3,6 +3,21 @@
     <channel>
         <title>Tadpole</title>
         <item>
+            <title>0.6.0</title>
+            <pubDate>Wed, 09 Dec 2026 13:17:00 -0500</pubDate>
+            <sparkle:version>12</sparkle:version>
+            <sparkle:shortVersionString>0.6.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description sparkle:format="markdown"><![CDATA[## Adult content, when you want it
+
+- Settings › Nexus has a new “Show adult mods and collections” toggle. Turn it on to see every Baldur's Gate 3 collection and mod on Nexus, including the ones marked adult (off by default).
+- The downloads list stays when you quit Tadpole and is still there next time.
+- A Script Extender mod shows up as one even when its .pak has no scripts.
+- A new app icon.
+]]></description>
+            <enclosure url="https://github.com/matguitarist/tadpole/releases/download/v0.6.0/Tadpole-0.6.0.zip" length="7600353" type="application/octet-stream" sparkle:edSignature="g518iP4YarIEXRrE7zKdueIkIQaiWNTE5VsapWPuiFSMicAMpmklBIbmZMY+yKx9rgnlWppMIVgH1prBWWrbAw=="/>
+        </item>
+        <item>
             <title>0.5.1</title>
             <pubDate>Wed, 25 Nov 2026 18:57:02 -0500</pubDate>
             <sparkle:version>11</sparkle:version>
