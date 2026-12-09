@@ -1,252 +1,74 @@
-// Nexus Mods: the account behind a personal API key, and download links.
-//
-// Download links come from the v1 REST API and need the user's API key.
-// Premium accounts can ask for any file; free accounts need the one-time
-// key/expires pair from an nxm:// link, which the website hands out when
-// you click "Mod Manager Download" (or "Slow download" after it).
-//
-// Nexus API acceptable use policy:
-// https://help.nexusmods.com/article/114-api-acceptable-use-policy
+// Baldur's Gate 3 extensions on NexusKit, plus Tadpole's download helper and
+// cross-app nxm:// routing.
 
 import DownloadKit
 import Foundation
+@_exported import NexusKit
 
-public struct NexusUser: Sendable, Equatable, Decodable {
-    public let name: String
-    public let isPremium: Bool
+extension NXMLink {
+    public var isForBG3: Bool { matches(.baldursGate3) }
+}
 
-    enum CodingKeys: String, CodingKey {
-        case name
-        case isPremium = "is_premium"
-    }
+extension NexusMod {
+    public var pageURL: URL { pageURL(for: .baldursGate3) }
+}
 
-    public init(name: String, isPremium: Bool) {
-        self.name = name
-        self.isPremium = isPremium
-    }
+extension NexusCollection {
+    public var pageURL: URL { pageURL(for: .baldursGate3) }
 
-    public init(from decoder: Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
-        name = try container.decode(String.self, forKey: .name)
-        isPremium = try container.decodeIfPresent(Bool.self, forKey: .isPremium) ?? false
+    public init(slug: String) {
+        self.init(slug: slug, name: slug)
     }
 }
 
-/// A Nexus "Mod Manager Download" link, e.g.
-/// nxm://baldursgate3/mods/141/files/12345?key=abc&expires=1700000000&user_id=42
-public struct NXMLink: Sendable, Equatable {
-    public let gameDomain: String
-    public let modID: Int
-    public let fileID: Int
-    public let key: String?
-    public let expires: String?
+extension NexusClient {
+    public typealias EndorsementStatus = NexusEndorsementStatus
+    public typealias Page<Item: Sendable> = NexusPage<Item>
 
-    public init?(url: URL) {
-        guard url.scheme?.lowercased() == "nxm",
-              let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
-              let host = components.host
-        else { return nil }
-
-        let parts = components.path.split(separator: "/").map(String.init)
-        guard parts.count == 4, parts[0] == "mods", parts[2] == "files",
-              let modID = Int(parts[1]), let fileID = Int(parts[3])
-        else { return nil }
-
-        let query = components.queryItems ?? []
-        gameDomain = host.lowercased()
-        self.modID = modID
-        self.fileID = fileID
-        key = query.first { $0.name == "key" }?.value
-        expires = query.first { $0.name == "expires" }?.value
-    }
-
-    public var isForBG3: Bool { gameDomain == NexusClient.gameDomain }
-}
-
-/// What went wrong talking to Nexus. The app words these for the user;
-/// `serverMessage` is Nexus's own text, when it sent one.
-public enum NexusError: Error, Sendable, Equatable {
-    case noAPIKey
-    case keyRejected(serverMessage: String?)
-    case premiumOnly(serverMessage: String?)
-    case rateLimited
-    case failed(status: Int, serverMessage: String?)
-    case noDownloadLink
-}
-
-public struct NexusClient: Sendable {
-    public static let gameDomain = "baldursgate3"
-    public static let gameID = 3474  // Baldur's Gate 3's numeric Nexus game ID
-
-    public static let homeURL = URL(string: "https://www.nexusmods.com/\(gameDomain)")!
-    public static let signInURL = URL(string: "https://users.nexusmods.com/auth/sign_in")!
-    public static let apiKeyPageURL = URL(string: "https://www.nexusmods.com/users/myaccount?tab=api")!
+    public static let gameDomain = NexusGame.baldursGate3.domain
+    public static let gameID = NexusGame.baldursGate3.id
+    public static let homeURL = NexusGame.baldursGate3.homeURL
 
     public static func modPageURL(_ modID: Int) -> URL {
-        URL(string: "https://www.nexusmods.com/\(gameDomain)/mods/\(modID)")!
+        NexusGame.baldursGate3.modPageURL(modID)
     }
 
-    /// The Nexus mod number in a pasted link or number:
-    /// "https://www.nexusmods.com/baldursgate3/mods/141?tab=files",
-    /// "nexusmods.com/baldursgate3/mods/141", "#141" or "141". Links to other
-    /// games don't count.
     public static func modID(fromLinkOrNumber text: String) -> Int? {
-        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        if let match = trimmed.wholeMatch(of: /#?(\d{1,7})/) {
-            return Int(match.1)
-        }
-        guard let match = trimmed.firstMatch(of: /nexusmods\.com\/(?:games\/)?([A-Za-z0-9]+)\/mods\/(\d+)/.ignoresCase()),
-              match.1.lowercased() == gameDomain
-        else { return nil }
-        return Int(match.2)
+        NexusGame.baldursGate3.modID(fromLinkOrNumber: text)
     }
 
-    /// The website's files tab with the "Mod Manager Download" flow ready for
-    /// one file. Clicking through it sends an nxm:// link back to us.
     public static func modManagerDownloadPageURL(modID: Int, fileID: Int) -> URL {
-        URL(string: "https://www.nexusmods.com/\(gameDomain)/mods/\(modID)?tab=files&file_id=\(fileID)&nmm=1")!
+        NexusGame.baldursGate3.modManagerDownloadPageURL(modID: modID, fileID: fileID)
     }
-
-    /// Nexus's API policy asks for a consistent Application-Name and the
-    /// current Application-Version on every request.
-    static let applicationName = "Tadpole"
-    private static let restBaseURL = URL(string: "https://api.nexusmods.com/v1/")!
-
-    let apiKey: String?
-    let appVersion: String
-    let session: URLSession
 
     public init(apiKey: String?, appVersion: String, session: URLSession = .shared) {
-        self.apiKey = apiKey?.isEmpty == true ? nil : apiKey
-        self.appVersion = appVersion
-        self.session = session
+        self.init(
+            game: .baldursGate3,
+            apiKey: apiKey,
+            applicationName: "Tadpole",
+            applicationVersion: appVersion,
+            session: session
+        )
     }
 
-    public func validateKey() async throws -> NexusUser {
-        try await get("users/validate.json")
-    }
-
-    /// The mod's name on Nexus.
-    public func modName(_ modID: Int) async throws -> String {
-        struct Mod: Decodable { let name: String }
-        let mod: Mod = try await get("games/\(Self.gameDomain)/mods/\(modID).json")
-        return mod.name
-    }
-
-    /// A short-lived CDN URL for one file. Free accounts must pass the
-    /// key/expires values from an nxm:// link; Premium accounts can omit them.
-    public func downloadURL(modID: Int, fileID: Int, key: String? = nil, expires: String? = nil) async throws -> URL {
-        struct Mirror: Decodable { let URI: String }
-        var query: [URLQueryItem] = []
-        if let key, let expires {
-            query = [URLQueryItem(name: "key", value: key), URLQueryItem(name: "expires", value: expires)]
-        }
-        let mirrors: [Mirror] = try await get("games/\(Self.gameDomain)/mods/\(modID)/files/\(fileID)/download_link.json", query: query)
-        guard let url = mirrors.first.flatMap({ URL(string: $0.URI) }) else { throw NexusError.noDownloadLink }
-        return url
-    }
-
-    /// The download link for an nxm:// link.
-    public func downloadURL(for link: NXMLink) async throws -> URL {
-        try await downloadURL(modID: link.modID, fileID: link.fileID, key: link.key, expires: link.expires)
-    }
-
-    private func get<T: Decodable>(_ path: String, query: [URLQueryItem] = []) async throws -> T {
-        guard let apiKey else { throw NexusError.noAPIKey }
-        var url = Self.restBaseURL.appending(path: path)
-        if !query.isEmpty { url.append(queryItems: query) }
-        var request = URLRequest(url: url)
-        request.setValue(Self.applicationName, forHTTPHeaderField: "Application-Name")
-        request.setValue(appVersion, forHTTPHeaderField: "Application-Version")
-        request.setValue("Tadpole-macOS/\(appVersion)", forHTTPHeaderField: "User-Agent")
-        request.setValue("application/json", forHTTPHeaderField: "Accept")
-        request.setValue(apiKey, forHTTPHeaderField: "apikey")
-        let (data, response) = try await session.data(for: request)
-        try Self.checkStatus(response, data: data)
-        return try JSONDecoder().decode(T.self, from: data)
-    }
-
-    // MARK: Endorsements and tracking (as Starseed)
-
-    public enum EndorsementStatus: String, Sendable {
-        case endorsed = "Endorsed"
-        case abstained = "Abstained"
-        case undecided = "Undecided"
-    }
-
-    /// Your endorsements of Baldur's Gate 3 mods, by mod number.
-    public func endorsements() async throws -> [Int: EndorsementStatus] {
-        struct Item: Decodable { let mod_id: Int; let domain_name: String; let status: String }
-        let items: [Item] = try await get("user/endorsements.json")
-        var result: [Int: EndorsementStatus] = [:]
-        for item in items where item.domain_name == Self.gameDomain {
-            result[item.mod_id] = EndorsementStatus(rawValue: item.status) ?? .undecided
-        }
-        return result
-    }
-
-    /// Baldur's Gate 3 mods you track on Nexus (notified of their updates).
     public func trackedMods() async throws -> Set<Int> {
-        struct Item: Decodable { let mod_id: Int; let domain_name: String }
-        let items: [Item] = try await get("user/tracked_mods.json")
-        return Set(items.filter { $0.domain_name == Self.gameDomain }.map(\.mod_id))
+        try await trackedModIDs()
     }
 
-    /// Nexus only accepts endorsements for mods you've downloaded (and not
-    /// right away); its error message says which.
-    public func endorse(modID: Int, version: String?) async throws {
-        try await send("POST", "games/\(Self.gameDomain)/mods/\(modID)/endorse.json", json: version.map { ["Version": $0] } ?? [:])
+    public func files(forMod modID: Int) async throws -> [NexusFile] {
+        try await modFiles(modID: modID)
     }
 
-    public func abstain(modID: Int, version: String?) async throws {
-        try await send("POST", "games/\(Self.gameDomain)/mods/\(modID)/abstain.json", json: version.map { ["Version": $0] } ?? [:])
+    public func requirements(forMod modID: Int) async throws -> [NexusRequirement] {
+        try await modRequirements(modID: modID)
     }
 
-    public func track(modID: Int) async throws {
-        try await send("POST", "user/tracked_mods.json", query: [URLQueryItem(name: "domain_name", value: Self.gameDomain)], form: ["mod_id": String(modID)])
+    static func modsFilter(query: String, includeAdult: Bool) -> [String: Any] {
+        modsFilter(gameDomain: gameDomain, query: query, includeAdult: includeAdult)
     }
 
-    public func untrack(modID: Int) async throws {
-        try await send("DELETE", "user/tracked_mods.json", query: [URLQueryItem(name: "domain_name", value: Self.gameDomain)], form: ["mod_id": String(modID)])
-    }
-
-    /// One REST call that changes something; `form` goes URL-encoded, `json`
-    /// as a JSON body.
-    private func send(_ method: String, _ path: String, query: [URLQueryItem] = [],
-                      form: [String: String]? = nil, json: [String: String]? = nil) async throws {
-        guard let apiKey else { throw NexusError.noAPIKey }
-        var url = Self.restBaseURL.appending(path: path)
-        if !query.isEmpty { url.append(queryItems: query) }
-        var request = URLRequest(url: url)
-        request.httpMethod = method
-        request.setValue(Self.applicationName, forHTTPHeaderField: "Application-Name")
-        request.setValue(appVersion, forHTTPHeaderField: "Application-Version")
-        request.setValue("Tadpole-macOS/\(appVersion)", forHTTPHeaderField: "User-Agent")
-        request.setValue("application/json", forHTTPHeaderField: "Accept")
-        request.setValue(apiKey, forHTTPHeaderField: "apikey")
-        if let form {
-            var components = URLComponents()
-            components.queryItems = form.map { URLQueryItem(name: $0.key, value: $0.value) }
-            request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
-            request.httpBody = Data((components.percentEncodedQuery ?? "").utf8)
-        } else if let json {
-            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-            request.httpBody = try JSONSerialization.data(withJSONObject: json)
-        }
-        let (data, response) = try await session.data(for: request)
-        try Self.checkStatus(response, data: data)
-    }
-
-    static func checkStatus(_ response: URLResponse, data: Data) throws {
-        guard let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) else { return }
-        struct Message: Decodable { let message: String? }
-        let message = (try? JSONDecoder().decode(Message.self, from: data))?.message
-        switch http.statusCode {
-        case 401: throw NexusError.keyRejected(serverMessage: message)
-        case 403: throw NexusError.premiumOnly(serverMessage: message)
-        case 429: throw NexusError.rateLimited
-        default: throw NexusError.failed(status: http.statusCode, serverMessage: message)
-        }
+    static func collectionsFilter(query: String, includeAdult: Bool) -> [String: Any] {
+        collectionsFilter(gameDomain: gameDomain, query: query, includeAdult: includeAdult)
     }
 }
 
@@ -257,9 +79,6 @@ public struct NexusClient: Sendable {
 public enum FileDownloader {
     static let options = DownloadOptions(usesSystemUserAgent: true, prefersSuggestedFilename: true)
 
-    /// Downloads `url` into a new temporary folder, keeping the server's
-    /// file name (so the archive's extension is kept): URLSession's suggested
-    /// name first, as before DownloadKit.
     public static func download(_ url: URL, sha256: String? = nil,
                                 progress: @escaping @Sendable (Double) -> Void) async throws -> URL {
         let folder = try Download.temporaryFolder(prefix: "tadpole-download")

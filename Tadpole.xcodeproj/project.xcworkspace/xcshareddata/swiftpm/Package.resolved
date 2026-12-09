@@ -1,5 +1,5 @@
 {
-  "originHash" : "1675e2ef1411e811f0851c1a6e07387d489e6b5e91c1ddedd89df9d193542ae3",
+  "originHash" : "58b3adb91112e805161a9ab7c9f0f0299bebb7ccf3e3a346f36d89c60b9a6378",
   "pins" : [
     {
       "identity" : "archivekit",
@@ -26,6 +26,15 @@
       "state" : {
         "revision" : "ee1373e2d4c541ef5d556cff817a3aed4dd9ad3c",
         "version" : "0.2.0"
+      }
+    },
+    {
+      "identity" : "nexuskit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/matguitarist/NexusKit",
+      "state" : {
+        "revision" : "87208504a8757421cb53ce15dba2413447cadf20",
+        "version" : "0.1.2"
       }
     },
     {

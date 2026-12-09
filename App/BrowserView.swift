@@ -1,12 +1,8 @@
-// In-app web browser for Nexus Mods. Signing in here is remembered (WebKit's
-// default persistent data store), "Mod Manager Download" nxm:// links are
-// caught before they leave the app (so Tadpole and Starseed don't fight over
-// the nxm scheme), and archives downloaded directly are installed.
+// In-app web browser for Nexus Mods, powered by NexusKitUI.
 
-import AppKit
+import NexusKitUI
 import SwiftUI
 import TadpoleCore
-import WebKit
 
 enum BrowserWindow {
     static let id = "nexus"
@@ -15,10 +11,10 @@ enum BrowserWindow {
 struct BrowserView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismissWindow) private var dismissWindow
-    @State private var browser = BrowserController()
+    @State private var browser = NexusBrowserController()
 
     var body: some View {
-        VStack(spacing: 0) {
+        NexusBrowserView(game: .baldursGate3, controller: browser) {
             if model.nexusAccount.user == nil {
                 keyBanner
                 Divider()
@@ -26,47 +22,14 @@ struct BrowserView: View {
                 queueBanner(current)
                 Divider()
             }
-            WebViewHost(webView: browser.webView)
-                .overlay(alignment: .top) {
-                    if browser.isLoading {
-                        ProgressView(value: browser.progress)
-                            .progressViewStyle(.linear)
-                            .controlSize(.mini)
-                    }
-                }
+        } footer: {
             if !model.downloads.isEmpty {
                 Divider()
                 DownloadList()
             }
         }
-        .navigationTitle(browser.title.isEmpty ? "Nexus Mods" : browser.title)
-        .navigationSubtitle(browser.url?.host() ?? "")
-        .toolbar {
-            ToolbarItemGroup(placement: .navigation) {
-                Button { browser.webView.goBack() } label: { Label("Back", systemImage: "chevron.left") }
-                    .disabled(!browser.canGoBack)
-                Button { browser.webView.goForward() } label: { Label("Forward", systemImage: "chevron.right") }
-                    .disabled(!browser.canGoForward)
-            }
-            ToolbarItemGroup(placement: .primaryAction) {
-                if browser.isLoading {
-                    Button { browser.webView.stopLoading() } label: { Label("Stop", systemImage: "xmark") }
-                } else {
-                    Button { browser.webView.reload() } label: { Label("Reload", systemImage: "arrow.clockwise") }
-                }
-                Button { browser.load(NexusClient.homeURL) } label: { Label("Baldur's Gate 3 on Nexus", systemImage: "house") }
-                    .help("Baldur's Gate 3 mods on Nexus")
-                Button {
-                    if let url = browser.url { NSWorkspace.shared.open(url) }
-                } label: {
-                    Label("Open in Default Browser", systemImage: "safari")
-                }
-                .help("Open this page in your default browser")
-                .disabled(browser.url == nil)
-            }
-        }
         .onAppear {
-            browser.onNXMLink = { model.handleNXMLink($0) }
+            browser.onNXMLink = { _, url in model.handleNXMLink(url) }
             browser.onArchiveDownloaded = { model.installBrowserDownload($0) }
             browser.onDownloadFailed = { model.show("Download Failed", $0) }
             browser.load(model.browserRequest?.url ?? NexusClient.homeURL)
@@ -211,128 +174,5 @@ struct DownloadRow: View {
         case .installed(let names): String(localized: "Installed and turned on: \(names.formatted(.list(type: .and)))")
         case .failed(let message): message
         }
-    }
-}
-
-private struct WebViewHost: NSViewRepresentable {
-    let webView: WKWebView
-
-    func makeNSView(context: Context) -> WKWebView { webView }
-    func updateNSView(_ nsView: WKWebView, context: Context) {}
-}
-
-@MainActor
-@Observable
-final class BrowserController: NSObject, WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate {
-    let webView: WKWebView
-    private(set) var title = ""
-    private(set) var url: URL?
-    private(set) var canGoBack = false
-    private(set) var canGoForward = false
-    private(set) var isLoading = false
-    private(set) var progress = 0.0
-
-    @ObservationIgnored var onNXMLink: (URL) -> Void = { _ in }
-    @ObservationIgnored var onArchiveDownloaded: (URL) -> Void = { _ in }
-    @ObservationIgnored var onDownloadFailed: (String) -> Void = { _ in }
-    @ObservationIgnored private var observations: [NSKeyValueObservation] = []
-    @ObservationIgnored private var downloadDestinations: [ObjectIdentifier: URL] = [:]
-
-    override init() {
-        let configuration = WKWebViewConfiguration()
-        configuration.websiteDataStore = .default()  // keeps the Nexus sign-in
-        webView = WKWebView(frame: .zero, configuration: configuration)
-        // Present as Safari so sign-in pages don't reject an "embedded browser".
-        webView.customUserAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15"
-        webView.allowsBackForwardNavigationGestures = true
-        super.init()
-        webView.navigationDelegate = self
-        webView.uiDelegate = self
-
-        observations = [
-            webView.observe(\.title) { [weak self] view, _ in MainActor.assumeIsolated { self?.title = view.title ?? "" } },
-            webView.observe(\.url) { [weak self] view, _ in MainActor.assumeIsolated { self?.url = view.url } },
-            webView.observe(\.canGoBack) { [weak self] view, _ in MainActor.assumeIsolated { self?.canGoBack = view.canGoBack } },
-            webView.observe(\.canGoForward) { [weak self] view, _ in MainActor.assumeIsolated { self?.canGoForward = view.canGoForward } },
-            webView.observe(\.isLoading) { [weak self] view, _ in MainActor.assumeIsolated { self?.isLoading = view.isLoading } },
-            webView.observe(\.estimatedProgress) { [weak self] view, _ in MainActor.assumeIsolated { self?.progress = view.estimatedProgress } },
-        ]
-    }
-
-    func load(_ url: URL) {
-        webView.load(URLRequest(url: url))
-    }
-
-    // MARK: Navigation
-
-    func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,
-                 decisionHandler: @escaping @MainActor (WKNavigationActionPolicy) -> Void) {
-        guard let url = navigationAction.request.url else { return decisionHandler(.allow) }
-        switch url.scheme?.lowercased() {
-        case "nxm":
-            onNXMLink(url)
-            decisionHandler(.cancel)
-        case "http", "https", "about", "blob", "data":
-            decisionHandler(navigationAction.shouldPerformDownload ? .download : .allow)
-        default:
-            // mailto:, steam:// etc. go to their usual apps.
-            NSWorkspace.shared.open(url)
-            decisionHandler(.cancel)
-        }
-    }
-
-    func webView(_ webView: WKWebView, decidePolicyFor navigationResponse: WKNavigationResponse,
-                 decisionHandler: @escaping @MainActor (WKNavigationResponsePolicy) -> Void) {
-        decisionHandler(navigationResponse.canShowMIMEType ? .allow : .download)
-    }
-
-    func webView(_ webView: WKWebView, navigationAction: WKNavigationAction, didBecome download: WKDownload) {
-        download.delegate = self
-    }
-
-    func webView(_ webView: WKWebView, navigationResponse: WKNavigationResponse, didBecome download: WKDownload) {
-        download.delegate = self
-    }
-
-    /// Links that open a new window (target="_blank") load in this one.
-    func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
-                 for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
-        if navigationAction.targetFrame == nil {
-            webView.load(navigationAction.request)
-        }
-        return nil
-    }
-
-    // MARK: Downloads
-
-    func download(_ download: WKDownload, decideDestinationUsing response: URLResponse, suggestedFilename: String,
-                  completionHandler: @escaping @MainActor (URL?) -> Void) {
-        let folder = FileManager.default.temporaryDirectory.appending(path: "tadpole-browser-\(UUID().uuidString)", directoryHint: .isDirectory)
-        do {
-            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        } catch {
-            return completionHandler(nil)
-        }
-        let destination = folder.appending(path: suggestedFilename.isEmpty ? "download.zip" : suggestedFilename)
-        downloadDestinations[ObjectIdentifier(download)] = destination
-        completionHandler(destination)
-    }
-
-    func downloadDidFinish(_ download: WKDownload) {
-        guard let file = downloadDestinations.removeValue(forKey: ObjectIdentifier(download)) else { return }
-        let ext = file.pathExtension.lowercased()
-        if ext == "pak" || ModInstaller.archiveExtensions.contains(ext) {
-            onArchiveDownloaded(file)
-        } else {
-            // Not a mod: hand it to the user in Downloads instead.
-            let target = URL.downloadsDirectory.appending(path: file.lastPathComponent)
-            try? FileManager.default.moveItem(at: file, to: target)
-            NSWorkspace.shared.activateFileViewerSelecting([target])
-        }
-    }
-
-    func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) {
-        downloadDestinations.removeValue(forKey: ObjectIdentifier(download))
-        onDownloadFailed(error.localizedDescription)
     }
 }

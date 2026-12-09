@@ -2,6 +2,7 @@
 // (API key, downloads), Script Extender (ScriptExtenderSettings).
 
 import AppKit
+import NexusKitUI
 import SwiftUI
 import TadpoleCore
 
@@ -244,15 +245,7 @@ private struct NexusSettings: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
-            Section {
-                Toggle("Show adult mods and collections", isOn: $showAdultContent)
-            } header: {
-                Text("Browsing")
-            } footer: {
-                Text("Browse Nexus and Collections leave out what Nexus marks as adult content unless this is on.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
+            NexusBrowsingSection(showAdultContent: $showAdultContent)
             Section {
                 Toggle("Check for mod updates at launch and every 6 hours", isOn: $checkModUpdates)
                 Toggle("Notify me when updates are found", isOn: $notifyModUpdates)

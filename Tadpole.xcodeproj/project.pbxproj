@@ -27,6 +27,7 @@
 		6EF5CFC40D58997B66221F5D /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = B367FD056A0FE67493C5F008 /* Localizable.xcstrings */; };
 		7785E81B82FA3416F77D7338 /* release-notes in Resources */ = {isa = PBXBuildFile; fileRef = 835B0CCBB246EF1DE111194D /* release-notes */; };
 		810F32673BC3A3BA313C4D0B /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14ED628E94AA4479EADA1DFF /* AppModel.swift */; };
+		8C1A7CB6CB481301C7A3C44A /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = 7981A16453E3F60C895EA775 /* Sparkle */; };
 		95161D86CAF76783DDB28604 /* AppModel+ScriptExtender.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73B6D6AF9472BF19AFB575A4 /* AppModel+ScriptExtender.swift */; };
 		9866CB54B977050F40B310AE /* ScriptExtenderSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 168391B24282BA83A1A6F2BC /* ScriptExtenderSettings.swift */; };
 		9D25929846D6FCF2BD586609 /* AppModel+Updates.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15455984FAE55A6E7C5B4CC5 /* AppModel+Updates.swift */; };
@@ -47,7 +48,7 @@
 		E70D74C9814DBBD646224F82 /* BrowseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B782ED5F40424102BB728CA5 /* BrowseView.swift */; };
 		E8AF53F79234B35CB85A8840 /* AppModel+PlayReport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 781B4CEF8667B5CC1BF5A2CF /* AppModel+PlayReport.swift */; };
 		EAFB730EED4EBE1AE843F49E /* Preferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F8E8142B91713F9E679D936 /* Preferences.swift */; };
-		EC856301A057A0CCC5DD0337 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = 7981A16453E3F60C895EA775 /* Sparkle */; };
+		EC856301A057A0CCC5DD0337 /* NexusKitUI in Frameworks */ = {isa = PBXBuildFile; productRef = DE4F3013FD10CC0B662F7897 /* NexusKitUI */; };
 		FC9D23C7DEFA664BDE3DC377 /* UpdatesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 147A95924B5FFC84EF2324C9 /* UpdatesView.swift */; };
 /* End PBXBuildFile section */
 
@@ -104,7 +105,8 @@
 			files = (
 				69171DB21B19277C2C3F6EB0 /* TadpoleCore in Frameworks */,
 				1FB1D92914D23D77799C1DEB /* FileKit in Frameworks */,
-				EC856301A057A0CCC5DD0337 /* Sparkle in Frameworks */,
+				EC856301A057A0CCC5DD0337 /* NexusKitUI in Frameworks */,
+				8C1A7CB6CB481301C7A3C44A /* Sparkle in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -203,6 +205,7 @@
 			packageProductDependencies = (
 				EBB45E710700B5463F0A3482 /* TadpoleCore */,
 				C5B0A6538B7F0FED1A3909F6 /* FileKit */,
+				DE4F3013FD10CC0B662F7897 /* NexusKitUI */,
 				7981A16453E3F60C895EA775 /* Sparkle */,
 			);
 			productName = Tadpole;
@@ -235,6 +238,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				86B2E5804E100D7FD6210880 /* XCRemoteSwiftPackageReference "FileKit" */,
+				E4B91DFFCC6BF63CFD69B8BA /* XCRemoteSwiftPackageReference "NexusKit" */,
 				DF5EDEFB6AFCA27929BD14B6 /* XCRemoteSwiftPackageReference "Sparkle" */,
 				4E3BB8D2A2755FF92FD9BFA0 /* XCLocalSwiftPackageReference "TadpoleCore" */,
 			);
@@ -526,6 +530,14 @@
 				version = 2.10.0;
 			};
 		};
+		E4B91DFFCC6BF63CFD69B8BA /* XCRemoteSwiftPackageReference "NexusKit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/matguitarist/NexusKit";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 0.1.2;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -538,6 +550,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 86B2E5804E100D7FD6210880 /* XCRemoteSwiftPackageReference "FileKit" */;
 			productName = FileKit;
+		};
+		DE4F3013FD10CC0B662F7897 /* NexusKitUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E4B91DFFCC6BF63CFD69B8BA /* XCRemoteSwiftPackageReference "NexusKit" */;
+			productName = NexusKitUI;
 		};
 		EBB45E710700B5463F0A3482 /* TadpoleCore */ = {
 			isa = XCSwiftPackageProductDependency;

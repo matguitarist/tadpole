@@ -427,6 +427,8 @@ extension AppModel {
             return message ?? String(localized: "Nexus request failed (HTTP \(status)).")
         case .noDownloadLink:
             return String(localized: "Nexus didn't return a download link for this file.")
+        case .graphQLError(let message):
+            return message
         }
     }
 }

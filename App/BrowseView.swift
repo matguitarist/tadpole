@@ -32,7 +32,7 @@ struct BrowseView: View {
                 }
             }
             .safeAreaInset(edge: .top, spacing: 0) {
-                SortBar(selection: $sort, options: NexusSort.allCases, title: \.localizedTitle)
+                SortBar(selection: $sort, options: [.endorsements, .downloads, .updatedAt, .createdAt], title: \.localizedTitle)
             }
             .task(id: query) {
                 try? await Task.sleep(for: .milliseconds(450))

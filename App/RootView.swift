@@ -141,6 +141,7 @@ extension NexusSort {
         case .downloads: String(localized: "Most Downloaded")
         case .updatedAt: String(localized: "Recently Updated")
         case .createdAt: String(localized: "Newest")
+        case .name: String(localized: "Name")
         }
     }
 }
