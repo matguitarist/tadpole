@@ -22,12 +22,11 @@
 		614069FADF304302A08917F7 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 327F6FE75439C4AD1945DE6F /* AppIcon.icon */; };
 		65E810B669DD7311FB02651F /* AppModel+Requirements.swift in Sources */ = {isa = PBXBuildFile; fileRef = BED19FD627256BC0582B3DB9 /* AppModel+Requirements.swift */; };
 		69171DB21B19277C2C3F6EB0 /* TadpoleCore in Frameworks */ = {isa = PBXBuildFile; productRef = EBB45E710700B5463F0A3482 /* TadpoleCore */; };
-		6BE89967EAAD84EFD37CF73C /* AppUpdater.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A14F14F59621F35B8ACBFBE /* AppUpdater.swift */; };
 		6DF9CD1020C94C26A97B4B44 /* RequirementsViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = E714D6DED9434A9B7F9D7DAE /* RequirementsViews.swift */; };
 		6EF5CFC40D58997B66221F5D /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = B367FD056A0FE67493C5F008 /* Localizable.xcstrings */; };
 		7785E81B82FA3416F77D7338 /* release-notes in Resources */ = {isa = PBXBuildFile; fileRef = 835B0CCBB246EF1DE111194D /* release-notes */; };
 		810F32673BC3A3BA313C4D0B /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14ED628E94AA4479EADA1DFF /* AppModel.swift */; };
-		8C1A7CB6CB481301C7A3C44A /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = 7981A16453E3F60C895EA775 /* Sparkle */; };
+		8C1A7CB6CB481301C7A3C44A /* AppShellUpdates in Frameworks */ = {isa = PBXBuildFile; productRef = 4224A6492AA66DAD983C0B8D /* AppShellUpdates */; };
 		95161D86CAF76783DDB28604 /* AppModel+ScriptExtender.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73B6D6AF9472BF19AFB575A4 /* AppModel+ScriptExtender.swift */; };
 		9866CB54B977050F40B310AE /* ScriptExtenderSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 168391B24282BA83A1A6F2BC /* ScriptExtenderSettings.swift */; };
 		9D25929846D6FCF2BD586609 /* AppModel+Updates.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15455984FAE55A6E7C5B4CC5 /* AppModel+Updates.swift */; };
@@ -62,7 +61,6 @@
 		168391B24282BA83A1A6F2BC /* ScriptExtenderSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScriptExtenderSettings.swift; sourceTree = "<group>"; };
 		1C1A9B5FE8B11271CEDBDB4B /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 		200CC654C7BA034F75D9FAB1 /* SavesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavesView.swift; sourceTree = "<group>"; };
-		2A14F14F59621F35B8ACBFBE /* AppUpdater.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppUpdater.swift; sourceTree = "<group>"; };
 		2E9CB159921A67A21F95BBBB /* AppModel+Saves.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppModel+Saves.swift"; sourceTree = "<group>"; };
 		327F6FE75439C4AD1945DE6F /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 		36174C53F93B04A0EC3C4486 /* TadpoleApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TadpoleApp.swift; sourceTree = "<group>"; };
@@ -106,7 +104,7 @@
 				69171DB21B19277C2C3F6EB0 /* TadpoleCore in Frameworks */,
 				1FB1D92914D23D77799C1DEB /* FileKit in Frameworks */,
 				EC856301A057A0CCC5DD0337 /* NexusKitUI in Frameworks */,
-				8C1A7CB6CB481301C7A3C44A /* Sparkle in Frameworks */,
+				8C1A7CB6CB481301C7A3C44A /* AppShellUpdates in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -153,7 +151,6 @@
 				2E9CB159921A67A21F95BBBB /* AppModel+Saves.swift */,
 				73B6D6AF9472BF19AFB575A4 /* AppModel+ScriptExtender.swift */,
 				15455984FAE55A6E7C5B4CC5 /* AppModel+Updates.swift */,
-				2A14F14F59621F35B8ACBFBE /* AppUpdater.swift */,
 				9B1E77A4C31B78A5A52EF957 /* Assets.xcassets */,
 				A0C7D2CCEEA1DE01560B79A4 /* BrowserView.swift */,
 				B782ED5F40424102BB728CA5 /* BrowseView.swift */,
@@ -206,7 +203,7 @@
 				EBB45E710700B5463F0A3482 /* TadpoleCore */,
 				C5B0A6538B7F0FED1A3909F6 /* FileKit */,
 				DE4F3013FD10CC0B662F7897 /* NexusKitUI */,
-				7981A16453E3F60C895EA775 /* Sparkle */,
+				4224A6492AA66DAD983C0B8D /* AppShellUpdates */,
 			);
 			productName = Tadpole;
 			productReference = 84F71A329F8DF8CA9FFAD525 /* Tadpole.app */;
@@ -237,9 +234,9 @@
 			mainGroup = 471555BBAAFAC766D22BDFCB;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
+				7C64E233B14C0EC86D5A7790 /* XCRemoteSwiftPackageReference "AppShellKit" */,
 				86B2E5804E100D7FD6210880 /* XCRemoteSwiftPackageReference "FileKit" */,
 				E4B91DFFCC6BF63CFD69B8BA /* XCRemoteSwiftPackageReference "NexusKit" */,
-				DF5EDEFB6AFCA27929BD14B6 /* XCRemoteSwiftPackageReference "Sparkle" */,
 				4E3BB8D2A2755FF92FD9BFA0 /* XCLocalSwiftPackageReference "TadpoleCore" */,
 			);
 			preferredProjectObjectVersion = 77;
@@ -282,7 +279,6 @@
 				95161D86CAF76783DDB28604 /* AppModel+ScriptExtender.swift in Sources */,
 				9D25929846D6FCF2BD586609 /* AppModel+Updates.swift in Sources */,
 				810F32673BC3A3BA313C4D0B /* AppModel.swift in Sources */,
-				6BE89967EAAD84EFD37CF73C /* AppUpdater.swift in Sources */,
 				E70D74C9814DBBD646224F82 /* BrowseView.swift in Sources */,
 				281DB6A04875095CB815B109 /* BrowserView.swift in Sources */,
 				53E4F1BF012EEA3A6155ADC1 /* CollectionsView.swift in Sources */,
@@ -514,6 +510,14 @@
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		7C64E233B14C0EC86D5A7790 /* XCRemoteSwiftPackageReference "AppShellKit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/matguitarist/AppShellKit";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 0.2.0;
+			};
+		};
 		86B2E5804E100D7FD6210880 /* XCRemoteSwiftPackageReference "FileKit" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/matguitarist/FileKit";
@@ -522,29 +526,21 @@
 				minimumVersion = 0.2.0;
 			};
 		};
-		DF5EDEFB6AFCA27929BD14B6 /* XCRemoteSwiftPackageReference "Sparkle" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/sparkle-project/Sparkle";
-			requirement = {
-				kind = exactVersion;
-				version = 2.10.0;
-			};
-		};
 		E4B91DFFCC6BF63CFD69B8BA /* XCRemoteSwiftPackageReference "NexusKit" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/matguitarist/NexusKit";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 0.1.2;
+				minimumVersion = 0.2.0;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		7981A16453E3F60C895EA775 /* Sparkle */ = {
+		4224A6492AA66DAD983C0B8D /* AppShellUpdates */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = DF5EDEFB6AFCA27929BD14B6 /* XCRemoteSwiftPackageReference "Sparkle" */;
-			productName = Sparkle;
+			package = 7C64E233B14C0EC86D5A7790 /* XCRemoteSwiftPackageReference "AppShellKit" */;
+			productName = AppShellUpdates;
 		};
 		C5B0A6538B7F0FED1A3909F6 /* FileKit */ = {
 			isa = XCSwiftPackageProductDependency;

@@ -2,6 +2,7 @@
 // (API key, downloads), Script Extender (ScriptExtenderSettings).
 
 import AppKit
+import AppShellUpdates
 import NexusKitUI
 import SwiftUI
 import TadpoleCore
@@ -76,13 +77,13 @@ private struct GeneralSettings: View {
                 LabeledContent("Version") {
                     HStack {
                         Text(verbatim: "\(AppModel.appVersion) (\(Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "?"))")
-                        if updater.isConfigured {
+                        if updater.isAvailable {
                             Button("Check Now") { updater.checkForUpdates() }
                                 .disabled(!updater.canCheckForUpdates)
                         }
                     }
                 }
-                if updater.isConfigured {
+                if updater.isAvailable {
                     Toggle("Check for updates automatically", isOn: Binding(
                         get: { updater.automaticallyChecks },
                         set: { updater.automaticallyChecks = $0 }

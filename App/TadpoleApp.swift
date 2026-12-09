@@ -1,3 +1,4 @@
+import AppShellUpdates
 import SwiftUI
 import UserNotifications
 
