@@ -187,6 +187,7 @@ private struct NexusSettings: View {
     @AppStorage(Preferences.closeBrowserAfterDownload) private var closeBrowserAfterDownload = true
     @AppStorage(Preferences.checkModUpdates) private var checkModUpdates = true
     @AppStorage(Preferences.notifyModUpdates) private var notifyModUpdates = true
+    @AppStorage(Preferences.showAdultContent) private var showAdultContent = false
     @State private var keyDraft = ""
     @State private var revealKey = false
     @State private var changingKey = false
@@ -240,6 +241,15 @@ private struct NexusSettings: View {
                 Text("Links from Safari and Chrome")
             } footer: {
                 Text("“Mod Manager Download” links clicked in your usual browser open in one app. Tadpole and Starseed pass each other the links for their game, so either works for both.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Section {
+                Toggle("Show adult mods and collections", isOn: $showAdultContent)
+            } header: {
+                Text("Browsing")
+            } footer: {
+                Text("Browse Nexus and Collections leave out what Nexus marks as adult content unless this is on.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

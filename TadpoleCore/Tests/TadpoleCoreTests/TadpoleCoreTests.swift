@@ -881,3 +881,21 @@ import Testing
         #expect(history.entries.first?.title == "0")
     }
 }
+
+@Suite struct NexusFilterTests {
+    @Test func adultContentLeftOutByDefault() {
+        let mods = NexusClient.modsFilter(query: "", includeAdult: false)
+        let collections = NexusClient.collectionsFilter(query: "", includeAdult: false)
+        #expect(mods["adultContent"] != nil)
+        #expect(collections["adultContent"] != nil)
+    }
+
+    @Test func adultContentIncludedWhenAsked() {
+        let mods = NexusClient.modsFilter(query: " hair ", includeAdult: true)
+        let collections = NexusClient.collectionsFilter(query: "", includeAdult: true)
+        #expect(mods["adultContent"] == nil)
+        #expect(collections["adultContent"] == nil)
+        #expect(collections["gameDomain"] != nil)
+        #expect((mods["name"] as? [[String: String]])?.first?["value"] == "hair")
+    }
+}

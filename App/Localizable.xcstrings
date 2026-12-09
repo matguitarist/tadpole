@@ -54,6 +54,26 @@
         }
       }
     },
+    "Browsing" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Navigation"
+          }
+        }
+      }
+    },
+    "Browse Nexus and Collections leave out what Nexus marks as adult content unless this is on." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sans cette option, Parcourir Nexus et Collections masquent ce que Nexus classe comme contenu pour adultes."
+          }
+        }
+      }
+    },
     "It depends on %@, which needs the Script Extender." : {
       "localizations" : {
         "fr" : {
@@ -90,6 +110,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Signaler un problème…"
+          }
+        }
+      }
+    },
+    "Show adult mods and collections" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher les mods et collections pour adultes"
           }
         }
       }

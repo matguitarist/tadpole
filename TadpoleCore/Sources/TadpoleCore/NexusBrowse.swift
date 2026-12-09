@@ -232,13 +232,27 @@ extension NexusClient {
         public let totalCount: Int
     }
 
-    public func searchMods(query: String, sort: NexusSort, offset: Int = 0, count: Int = 30) async throws -> Page<NexusMod> {
-        var filter: [String: Any] = [
-            "gameDomainName": [["value": Self.gameDomain, "op": "EQUALS"]],
-            "adultContent": [["value": false, "op": "EQUALS"]],
-        ]
+    /// The search filter for mods: BG3 only, adult mods left out unless `includeAdult`.
+    static func modsFilter(query: String, includeAdult: Bool) -> [String: Any] {
+        var filter: [String: Any] = ["gameDomainName": [["value": gameDomain, "op": "EQUALS"]]]
+        if !includeAdult { filter["adultContent"] = [["value": false, "op": "EQUALS"]] }
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
         if !trimmed.isEmpty { filter["name"] = [["value": trimmed, "op": "WILDCARD"]] }
+        return filter
+    }
+
+    /// The search filter for collections: BG3 only, adult collections left out unless `includeAdult`.
+    static func collectionsFilter(query: String, includeAdult: Bool) -> [String: Any] {
+        var filter: [String: Any] = ["gameDomain": [["value": gameDomain, "op": "EQUALS"]]]
+        if !includeAdult { filter["adultContent"] = [["value": false, "op": "EQUALS"]] }
+        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !trimmed.isEmpty { filter["generalSearch"] = [["value": trimmed, "op": "WILDCARD"]] }
+        return filter
+    }
+
+    public func searchMods(query: String, sort: NexusSort, includeAdult: Bool = false,
+                           offset: Int = 0, count: Int = 30) async throws -> Page<NexusMod> {
+        let filter = Self.modsFilter(query: query, includeAdult: includeAdult)
         struct Response: Decodable {
             struct Mods: Decodable { let totalCount: Int; let nodes: [NexusMod] }
             let mods: Mods
@@ -301,13 +315,9 @@ extension NexusClient {
         return response.modFiles.sorted { ($0.categoryOrder, -$0.date) < ($1.categoryOrder, -$1.date) }
     }
 
-    public func searchCollections(query: String, sort: CollectionSort, offset: Int = 0, count: Int = 30) async throws -> Page<NexusCollection> {
-        var filter: [String: Any] = [
-            "gameDomain": [["value": Self.gameDomain, "op": "EQUALS"]],
-            "adultContent": [["value": false, "op": "EQUALS"]],
-        ]
-        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !trimmed.isEmpty { filter["generalSearch"] = [["value": trimmed, "op": "WILDCARD"]] }
+    public func searchCollections(query: String, sort: CollectionSort, includeAdult: Bool = false,
+                                  offset: Int = 0, count: Int = 30) async throws -> Page<NexusCollection> {
+        let filter = Self.collectionsFilter(query: query, includeAdult: includeAdult)
         struct Response: Decodable {
             struct Page: Decodable { let totalCount: Int; let nodes: [CollectionNode] }
             let collectionsV2: Page
