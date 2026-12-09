@@ -14,3 +14,6 @@ xcuserdata/
 # Maintainer notes, kept locally
 ROADMAP.md
 DEVELOPMENT.md
+
+# Claude Code's per-user settings
+.claude/settings.local.json
