@@ -3,6 +3,16 @@
     <channel>
         <title>Tadpole</title>
         <item>
+            <title>0.6.1</title>
+            <pubDate>Wed, 09 Dec 2026 16:31:52 -0500</pubDate>
+            <sparkle:version>13</sparkle:version>
+            <sparkle:shortVersionString>0.6.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description sparkle:format="markdown"><![CDATA[- Switched Nexus Mods browsing, downloads, and the in-app Nexus browser onto the shared NexusKit library.
+]]></description>
+            <enclosure url="https://github.com/matguitarist/tadpole/releases/download/v0.6.1/Tadpole-0.6.1.zip" length="7804860" type="application/octet-stream" sparkle:edSignature="yL4L1KHMeIX7DI0jCsD0o1MhEcEYCgx7KjsaSbZyyYUJl3d10jEZN4A51uLPpnLy3uIbNf/sOdRKRW9YwBqyCg=="/>
+        </item>
+        <item>
             <title>0.6.0</title>
             <pubDate>Wed, 09 Dec 2026 13:17:00 -0500</pubDate>
             <sparkle:version>12</sparkle:version>
