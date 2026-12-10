@@ -70,8 +70,7 @@ public enum ModInstaller {
                 try await AnyArchive.unpack(archive, into: folder)
             }
         } catch let error as ArchiveError {
-            if case .unsafeEntry(let name) = error { throw ArchiveProblem.unsafeEntry(name) }
-            throw CocoaError(.fileReadCorruptFile, userInfo: [NSFilePathErrorKey: archive.path(percentEncoded: false)])
+            throw ArchiveProblem.reading(archive, error)
         }
     }
 }
@@ -81,6 +80,18 @@ public enum ModInstaller {
 public enum ArchiveProblem: LocalizedError, Equatable {
     /// A name that would land outside the folder (Zip Slip): nothing was unpacked.
     case unsafeEntry(String)
+
+    /// What a failure reading `archive` shows: Tadpole's words for a Zip
+    /// Slip, ArchiveKit's own (in the app's language) when the archive can't
+    /// be read, a tool is missing or it's too large, and the system's
+    /// "isn't in the correct format" for a damaged one.
+    static func reading(_ archive: URL, _ error: ArchiveError) -> any Error {
+        switch error {
+        case .unsafeEntry(let name): ArchiveProblem.unsafeEntry(name)
+        case .unreadable, .missingTool, .tooLarge: error
+        default: CocoaError(.fileReadCorruptFile, userInfo: [NSFilePathErrorKey: archive.path(percentEncoded: false)])
+        }
+    }
 
     public var errorDescription: String? {
         switch self {

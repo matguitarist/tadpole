@@ -182,8 +182,7 @@ public enum SaveBackups {
                     && isFolder.boolValue
             })
         } catch let error as ArchiveError {
-            if case .unsafeEntry(let name) = error { throw ArchiveProblem.unsafeEntry(name) }
-            throw corrupt
+            throw ArchiveProblem.reading(backup.file, error)
         }
     }
 }

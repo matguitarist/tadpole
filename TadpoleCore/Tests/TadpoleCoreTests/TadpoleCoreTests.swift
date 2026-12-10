@@ -177,6 +177,26 @@ import Testing
         let result = try await ModInstaller.install([archive], into: root.appending(path: "Mods"))
         #expect(result.installed.map(\.lastPathComponent) == ["Seven.pak"])
     }
+
+    @Test func saysWhyAnArchiveCouldntBeRead() {
+        let archive = URL(filePath: "/tmp/Mod.zip")
+        #expect(ArchiveProblem.reading(archive, .unsafeEntry("../x")) as? ArchiveProblem == .unsafeEntry("../x"))
+        // ArchiveKit's own sentence when it isn't a damaged archive.
+        #expect(ArchiveProblem.reading(archive, .unreadable(archive)) as? ArchiveError == .unreadable(archive))
+        #expect(ArchiveProblem.reading(archive, .missingTool("unrar")) as? ArchiveError == .missingTool("unrar"))
+        #expect(ArchiveProblem.reading(archive, .tooLarge) as? ArchiveError == .tooLarge)
+        #expect((ArchiveProblem.reading(archive, .damaged("bad header")) as? CocoaError)?.code == .fileReadCorruptFile)
+    }
+
+    @Test func aDamagedZipInstallsNothing() async throws {
+        let root = FileManager.default.temporaryDirectory.appending(path: "tadpole-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        let zip = root.appending(path: "Broken.zip")
+        try Data("PK\u{03}\u{04} not really a zip".utf8).write(to: zip)
+        let mods = root.appending(path: "Mods")
+        await #expect(throws: (any Error).self) { try await ModInstaller.install([zip], into: mods) }
+        #expect((try? FileManager.default.contentsOfDirectory(atPath: mods.path(percentEncoded: false)))?.isEmpty ?? true)
+    }
 }
 
 @Suite struct NexusTests {
