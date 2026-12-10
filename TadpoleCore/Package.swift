@@ -10,9 +10,9 @@ let package = Package(
         .library(name: "TadpoleCore", targets: ["TadpoleCore"]),
     ],
     dependencies: [
-        .package(url: "https://github.com/matguitarist/ProcessKit", from: "0.2.1"),
-        .package(url: "https://github.com/matguitarist/ArchiveKit", from: "0.2.0"),
-        .package(url: "https://github.com/matguitarist/DownloadKit", from: "0.2.0"),
+        .package(url: "https://github.com/matguitarist/ProcessKit", from: "0.3.0"),
+        .package(url: "https://github.com/matguitarist/ArchiveKit", from: "0.3.1"),
+        .package(url: "https://github.com/matguitarist/DownloadKit", from: "0.3.0"),
         .package(url: "https://github.com/matguitarist/NexusKit", from: "0.2.0"),
     ],
     targets: [

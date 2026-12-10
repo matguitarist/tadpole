@@ -1,13 +1,13 @@
 {
-  "originHash" : "ab359a5f6f43e60006e73a4ea4f2b1d017ec6a51509e0f83262b1c7d498e716e",
+  "originHash" : "fd63e25715c5d55ac54d6687177106ddc87263413a7b39f05230c7cb1f22eae8",
   "pins" : [
     {
       "identity" : "appshellkit",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/matguitarist/AppShellKit",
       "state" : {
-        "revision" : "9c7a27316a28709480ed8ee8f99451c5001b27a0",
-        "version" : "0.2.0"
+        "revision" : "4ced20c31b0de6797d5c587539a8001011943186",
+        "version" : "0.4.0"
       }
     },
     {
@@ -15,8 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/matguitarist/ArchiveKit",
       "state" : {
-        "revision" : "62ccdcfe4ee4adfd050830037da69e72800638ec",
-        "version" : "0.2.0"
+        "revision" : "8470ef7f7238cc4f7ee124c4361b3734d7fd7453",
+        "version" : "0.3.1"
       }
     },
     {
@@ -24,8 +24,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/matguitarist/DownloadKit",
       "state" : {
-        "revision" : "1bec6f0895d08698a27b515ecbacbfb0b4010e47",
-        "version" : "0.2.0"
+        "revision" : "6252c3a027de01eb07a0c13888a45eb05809159e",
+        "version" : "0.3.0"
       }
     },
     {
@@ -33,8 +33,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/matguitarist/FileKit",
       "state" : {
-        "revision" : "ee1373e2d4c541ef5d556cff817a3aed4dd9ad3c",
-        "version" : "0.2.0"
+        "revision" : "a1d2ddaa4ab56289324d0982d44b2c85932fec96",
+        "version" : "0.3.0"
       }
     },
     {
@@ -51,8 +51,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/matguitarist/ProcessKit",
       "state" : {
-        "revision" : "4664cb8f16dab9f2ccad228dccfad67b729b5d46",
-        "version" : "0.2.1"
+        "revision" : "2b02ec8881bfa9e9c2adda29c9d6131e970cb16d",
+        "version" : "0.3.0"
       }
     },
     {

@@ -515,7 +515,7 @@
 			repositoryURL = "https://github.com/matguitarist/AppShellKit";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 0.2.0;
+				minimumVersion = 0.4.0;
 			};
 		};
 		86B2E5804E100D7FD6210880 /* XCRemoteSwiftPackageReference "FileKit" */ = {
@@ -523,7 +523,7 @@
 			repositoryURL = "https://github.com/matguitarist/FileKit";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 0.2.0;
+				minimumVersion = 0.3.0;
 			};
 		};
 		E4B91DFFCC6BF63CFD69B8BA /* XCRemoteSwiftPackageReference "NexusKit" */ = {
