@@ -463,6 +463,17 @@ import Testing
         }
     }
 
+    @Test func readsTheZipsHashFromItsChecksumFile() {
+        let base = URL(string: "https://github.com/tdimino/bg3se-macos/releases/download/v0.44.0/")!
+        let zip = base.appending(path: "bg3se-macos.zip")
+        let hash = String(repeating: "ab", count: 32)
+        // A lone bare hash counts in the zip's own .sha256 file only.
+        #expect(ScriptExtenderMac.checksum(in: hash + "\n", from: base.appending(path: "bg3se-macos.zip.sha256"), for: zip) == hash)
+        #expect(ScriptExtenderMac.checksum(in: hash, from: base.appending(path: "SHA256SUMS"), for: zip) == nil)
+        #expect(ScriptExtenderMac.checksum(in: "\(hash.uppercased())  bg3se-macos.zip", from: base.appending(path: "SHA256SUMS"), for: zip) == hash)
+        #expect(ScriptExtenderMac.checksum(in: "\(hash)  other.zip", from: base.appending(path: "SHA256SUMS"), for: zip) == nil)
+    }
+
     @Test func readsReleasesCachedBeforeTheDigest() throws {
         let json = #"{"version":"0.44.0","publishedAt":0,"pageURL":"https://github.com","notes":"","zipURL":"https://github.com/a.zip"}"#
         let release = try JSONDecoder().decode(ScriptExtenderRelease.self, from: Data(json.utf8))

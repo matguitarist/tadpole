@@ -96,14 +96,19 @@ public enum ScriptExtenderMac {
         ReleaseVersion.isNewer(version, than: installed)
     }
 
+    /// The zip's SHA-256 in its checksums file: a line naming the zip, or a
+    /// lone bare hash when the file is the zip's own "<zip>.sha256".
+    static func checksum(in text: String, from checksumURL: URL, for zipURL: URL) -> String? {
+        SHA256Hex.find(for: zipURL.lastPathComponent, in: text, from: checksumURL.lastPathComponent)
+    }
+
     /// Downloads the release, checks it against its published SHA-256, and
     /// returns its libbg3se.dylib (in a temporary folder).
     public static func download(_ release: ScriptExtenderRelease, progress: @escaping @Sendable (Double) -> Void) async throws -> URL {
         var expected = release.sha256
         if expected == nil, let checksumURL = release.checksumURL {
             let text = String(decoding: try await Download.data(from: checksumURL, options: FileDownloader.options), as: UTF8.self)
-            expected = SHA256Hex.find(for: release.zipURL.lastPathComponent, in: text)
-                ?? text.split(whereSeparator: \.isWhitespace).first.flatMap { SHA256Hex.normalized(String($0)) }
+            expected = checksum(in: text, from: checksumURL, for: release.zipURL)
             guard expected != nil else { throw InstallError.checksumMismatch }
         }
         let zip: URL
