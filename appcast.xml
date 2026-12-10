@@ -3,6 +3,21 @@
     <channel>
         <title>Tadpole</title>
         <item>
+            <title>0.6.2</title>
+            <pubDate>Thu, 10 Dec 2026 07:58:39 -0500</pubDate>
+            <sparkle:version>14</sparkle:version>
+            <sparkle:shortVersionString>0.6.2</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description sparkle:format="markdown"><![CDATA[## Clearer when something goes wrong
+
+- When the Keychain is locked at launch, Settings › Nexus says so instead of showing "Not connected" and asking for a new key.
+- A mod archive or save backup that can't be read now says why, in English or French. Only a damaged archive still says it isn't in the correct format.
+- Restart Now after a language change quits only once the new copy has opened; otherwise an alert says why.
+- The Script Extender download is checked against its own .sha256 file, and downloads resume without mixing versions.
+]]></description>
+            <enclosure url="https://github.com/matguitarist/tadpole/releases/download/v0.6.2/Tadpole-0.6.2.zip" length="8318388" type="application/octet-stream" sparkle:edSignature="yIQ2/iYgIiSSwF1l5+mQT2Xfa4xo+V3SW22gV68loHP+sfuvQQ4nenAEwA8/8xVYA3hgBYmdDcGmdXqJ87w7Dg=="/>
+        </item>
+        <item>
             <title>0.6.1</title>
             <pubDate>Wed, 09 Dec 2026 16:31:52 -0500</pubDate>
             <sparkle:version>13</sparkle:version>
