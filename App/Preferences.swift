@@ -95,12 +95,25 @@ struct AppLanguage: Hashable {
         }
     }
 
+    /// Opens a new copy of the app, which starts in the chosen language, and
+    /// quits this one once the new copy opened. When it can't open, this copy
+    /// keeps running and says why.
     @MainActor
     static func relaunch() {
         let configuration = NSWorkspace.OpenConfiguration()
         configuration.createsNewApplicationInstance = true
-        NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: configuration) { _, _ in
-            DispatchQueue.main.async { NSApp.terminate(nil) }
+        NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: configuration) { _, error in
+            let message = error?.localizedDescription
+            Task { @MainActor in
+                if let message {
+                    let alert = NSAlert()
+                    alert.messageText = String(localized: "Couldn't Restart Tadpole")
+                    alert.informativeText = message
+                    alert.runModal()
+                } else {
+                    NSApp.terminate(nil)
+                }
+            }
         }
     }
 }

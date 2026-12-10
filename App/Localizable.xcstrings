@@ -74,6 +74,16 @@
         }
       }
     },
+    "Couldn't Restart Tadpole" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de redémarrer Tadpole"
+          }
+        }
+      }
+    },
     "It depends on %@, which needs the Script Extender." : {
       "localizations" : {
         "fr" : {
@@ -130,6 +140,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Arrêté quand Tadpole a quitté. Téléchargez-le de nouveau."
+          }
+        }
+      }
+    },
+    "The Keychain is locked, so Tadpole can't read your API key. Unlock your Mac, then restart Tadpole." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le trousseau est verrouillé : Tadpole ne peut pas lire votre clé d’API. Déverrouillez votre Mac, puis redémarrez Tadpole."
+          }
+        }
+      }
+    },
+    "Tadpole couldn't read your API key from the Keychain (%@)." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tadpole n’a pas pu lire votre clé d’API dans le trousseau (%@)."
           }
         }
       }

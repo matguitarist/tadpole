@@ -39,8 +39,19 @@ extension AppModel {
         guard ProcessInfo.processInfo.environment["TADPOLE_SKIP_KEYCHAIN"] == nil else { return }
         nexusAccount = .checking
         Task {
-            nexusAPIKey = await Task.detached { Keychain.readNexusAPIKey() }.value
-            await validateNexusKey()
+            let read = await Task.detached { () -> Result<String?, Keychain.Failure> in
+                Result { () throws(Keychain.Failure) in try Keychain.readNexusAPIKey() }
+            }.value
+            switch read {
+            case .success(let key):
+                nexusAPIKey = key
+                await validateNexusKey()
+            case .failure(let failure):
+                // The key may still be there: say so, and leave it alone.
+                nexusAccount = .invalid(failure.isLocked
+                    ? String(localized: "The Keychain is locked, so Tadpole can't read your API key. Unlock your Mac, then restart Tadpole.")
+                    : String(localized: "Tadpole couldn't read your API key from the Keychain (\(failure.localizedDescription))."))
+            }
         }
     }
 

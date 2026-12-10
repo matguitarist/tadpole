@@ -8,9 +8,13 @@ import Security
 enum Keychain {
     private static let store = FileKit.Keychain(service: "local.tadpole.nexus", label: "Tadpole – Nexus Mods API key")
     private static let account = "api-key"
+    typealias Failure = FileKit.Keychain.Failure
 
-    static func readNexusAPIKey() -> String? {
-        store.string(for: account)
+    /// The key, nil when none was saved. Throws when the Keychain can't say
+    /// (locked, or a prompt was cancelled), so Tadpole doesn't take that for
+    /// "no key" and ask for a new one.
+    static func readNexusAPIKey() throws(Failure) -> String? {
+        try store.readString(for: account)
     }
 
     static func saveNexusAPIKey(_ key: String) throws {
