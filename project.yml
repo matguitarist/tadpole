@@ -30,6 +30,10 @@ packages:
   AppShellKit:
     url: https://github.com/matguitarist/AppShellKit
     from: 0.4.1
+  # Save screenshots decoded off the main thread and cached.
+  PictureKit:
+    url: https://github.com/matguitarist/PictureKit
+    from: 0.4.0
 targets:
   Tadpole:
     type: application
@@ -47,6 +51,8 @@ targets:
         product: NexusKitUI
       - package: AppShellKit
         product: AppShellUpdates
+      - package: PictureKit
+        product: PictureKitUI
     # A self-signed app with the hardened runtime can't load separately
     # signed frameworks (Sparkle) without this.
     entitlements:

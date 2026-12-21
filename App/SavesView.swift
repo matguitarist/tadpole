@@ -1,4 +1,5 @@
 import AppKit
+import PictureKitUI
 import SwiftUI
 import TadpoleCore
 
@@ -116,16 +117,11 @@ struct SavesView: View {
 private struct SaveRow: View {
     @Environment(AppModel.self) private var model
     let save: SaveGame
-    @State private var picture: NSImage?
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
-            Group {
-                if let picture {
-                    Image(nsImage: picture).resizable().aspectRatio(contentMode: .fill)
-                } else {
-                    Rectangle().fill(.quaternary)
-                }
+            AsyncPicture(save.picture.map(PictureSource.file), contentMode: .fill) {
+                Rectangle().fill(.quaternary)
             }
             .frame(width: 128, height: 72)
             .clipShape(RoundedRectangle(cornerRadius: 6))
@@ -168,10 +164,6 @@ private struct SaveRow: View {
         }
         .padding(.vertical, 3)
         .help(save.info?.gameVersion.map { String(localized: "Game version \($0)") } ?? "")
-        .task(id: save.picture) {
-            guard let url = save.picture else { return }
-            picture = await Task.detached { NSImage(contentsOf: url) }.value
-        }
     }
 
     /// The game's class names, in the app's language.
