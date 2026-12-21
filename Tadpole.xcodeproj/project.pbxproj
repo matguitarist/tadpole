@@ -523,7 +523,7 @@
 			repositoryURL = "https://github.com/matguitarist/FileKit";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 0.3.0;
+				minimumVersion = 0.4.0;
 			};
 		};
 		E4B91DFFCC6BF63CFD69B8BA /* XCRemoteSwiftPackageReference "NexusKit" */ = {
