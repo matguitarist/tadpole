@@ -29,7 +29,7 @@ packages:
   # Self-updates (Sparkle) and shared app shell.
   AppShellKit:
     url: https://github.com/matguitarist/AppShellKit
-    from: 0.4.0
+    from: 0.4.1
 targets:
   Tadpole:
     type: application

@@ -515,7 +515,7 @@
 			repositoryURL = "https://github.com/matguitarist/AppShellKit";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 0.4.0;
+				minimumVersion = 0.4.1;
 			};
 		};
 		86B2E5804E100D7FD6210880 /* XCRemoteSwiftPackageReference "FileKit" */ = {
