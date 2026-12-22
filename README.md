@@ -1,5 +1,7 @@
 # Tadpole
 
+> [Version française](README.fr.md)
+
 [![Tests](https://github.com/matguitarist/tadpole/actions/workflows/tests.yml/badge.svg)](https://github.com/matguitarist/tadpole/actions/workflows/tests.yml)
 
 *A mod manager for Baldur's Gate 3 on macOS.*
@@ -11,7 +13,7 @@ mods up to date, run Script Extender mods, and back up your saves.
 **[Download Tadpole for Mac](https://github.com/matguitarist/tadpole/releases/latest/download/Tadpole.dmg)**
 (macOS 14 Sonoma or later)
 
-![Tadpole's load order, with a mod's details and picture from Nexus](docs/screenshots/load-order.png)
+![Tadpole's load order, with a mod's details and picture from Nexus](docs/screenshots/load-order.webp)
 
 ## Install
 
@@ -57,7 +59,7 @@ Everything is explained in **Help → Tadpole Help** (⌘?).
   touch the load order (the game rewrites it when it quits); mods installed
   meanwhile are turned on once it quits.
 
-![Profiles: named load orders to switch between](docs/screenshots/profiles.png)
+![Profiles: named load orders to switch between](docs/screenshots/profiles.webp)
 
 ### Nexus Mods
 
@@ -73,7 +75,7 @@ Everything is explained in **Help → Tadpole Help** (⌘?).
   notifies you, and shows what changed. **Update All** replaces the old
   files and keeps each mod's place in the load order.
 
-![A collection, with the mods that need the Script Extender marked](docs/screenshots/collections.png)
+![A collection, with the mods that need the Script Extender marked](docs/screenshots/collections.webp)
 
 ### The Script Extender
 
@@ -88,7 +90,7 @@ date, applies it again after game updates, and tells you when a release
 wasn't made for your game build. It's unofficial and not every feature works
 yet: back up your saves before playing with Script Extender mods.
 
-<img src="docs/screenshots/script-extender-settings.png" alt="Settings → Script Extender" width="460">
+<img src="docs/screenshots/script-extender-settings.webp" alt="Settings → Script Extender" width="460">
 
 Its log has its own page, like SMAPI's for Stardew Valley: what loaded,
 errors and warnings grouped by mod, what's turned off on your game build,
@@ -96,7 +98,7 @@ with filters and search, updated live while you play. After each game, each
 Script Extender mod shows whether its scripts loaded, and a notification
 tells you about errors or a crash.
 
-![The Script Extender's log](docs/screenshots/script-extender-log.png)
+![The Script Extender's log](docs/screenshots/script-extender-log.webp)
 
 ### And also
 
@@ -112,9 +114,9 @@ tells you about errors or a crash.
 - A setup assistant on first launch.
 - In English and French.
 
-![Browsing Baldur's Gate 3 mods on Nexus](docs/screenshots/browse.png)
+![Browsing Baldur's Gate 3 mods on Nexus](docs/screenshots/browse.webp)
 
-![Saves with their party and difficulty](docs/screenshots/saves.png)
+![Saves with their party and difficulty](docs/screenshots/saves.webp)
 
 ---
 
