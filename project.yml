@@ -51,6 +51,9 @@ targets:
         product: NexusKitUI
       - package: AppShellKit
         product: AppShellUpdates
+      # The standard menus, About panel and What's New.
+      - package: AppShellKit
+        product: AppShellDesign
       - package: PictureKit
         product: PictureKitUI
     # A self-signed app with the hardened runtime can't load separately

@@ -224,46 +224,6 @@
         }
       }
     },
-    "%@ Help" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aide de %@"
-          }
-        }
-      }
-    },
-    "%@ on GitHub" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ sur GitHub"
-          }
-        }
-      }
-    },
-    "About %@" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "À propos de %@"
-          }
-        }
-      }
-    },
-    "All Releases" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toutes les versions"
-          }
-        }
-      }
-    },
     "Browsing" : {
       "localizations" : {
         "fr" : {
@@ -280,16 +240,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sans cette option, Parcourir Nexus et Collections masquent ce que Nexus classe comme contenu pour adultes."
-          }
-        }
-      }
-    },
-    "Couldn't Restart Tadpole" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impossible de redémarrer Tadpole"
           }
         }
       }
@@ -320,16 +270,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sa page Nexus exige %@, qui a besoin du Script Extender."
-          }
-        }
-      }
-    },
-    "Report a Problem…" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Signaler un problème…"
           }
         }
       }
@@ -380,26 +320,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cette archive essaie d’écrire hors de son dossier (« %@ »), alors rien n’a été décompressé."
-          }
-        }
-      }
-    },
-    "What’s New in %@" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nouveautés de %@"
-          }
-        }
-      }
-    },
-    "What’s New in %@ %@" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nouveautés de %1$@ %2$@"
           }
         }
       }
@@ -1854,16 +1774,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rechercher les mises à jour automatiquement"
-          }
-        }
-      }
-    },
-    "Check for Updates…" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rechercher des mises à jour…"
           }
         }
       }
@@ -5306,16 +5216,6 @@
         }
       }
     },
-    "Restart Now" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Redémarrer maintenant"
-          }
-        }
-      }
-    },
     "Restore" : {
       "localizations" : {
         "fr" : {
@@ -6032,16 +5932,6 @@
         }
       }
     },
-    "System (%@)" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Système (%@)"
-          }
-        }
-      }
-    },
     "Tactician" : {
       "localizations" : {
         "fr" : {
@@ -6428,16 +6318,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les mods avec lesquels elle a été faite, dans leur ordre de chargement. Une sauvegarde faite avec un mod peut en avoir besoin pour se charger."
-          }
-        }
-      }
-    },
-    "The new language applies after a restart." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La nouvelle langue s’applique après un redémarrage."
           }
         }
       }

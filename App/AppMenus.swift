@@ -1,8 +1,9 @@
 // The app's own menus: File → Install Mods, Undo, View (details), Mods, Game, Window and
 // Tadpole's own Help items. About, Check for Updates…, the rest of Help and the pages
-// (⌘1–⌘6) are the shared AppCommands.swift.
+// (⌘1–⌘6) are AppShellKit's (AppShellDesign).
 
 import AppKit
+import AppShellDesign
 import SwiftUI
 import TadpoleCore
 

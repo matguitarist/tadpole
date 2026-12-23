@@ -2,6 +2,7 @@
 // (API key, downloads), Script Extender (ScriptExtenderSettings).
 
 import AppKit
+import AppShellKit
 import AppShellUpdates
 import NexusKitUI
 import SwiftUI
@@ -34,27 +35,11 @@ private struct GeneralSettings: View {
     @AppStorage(Preferences.showMenuBarIcon) private var showMenuBarIcon = true
     @AppStorage(Preferences.showModPictures) private var showModPictures = true
     private let updater = AppUpdater.shared
-    @State private var language = AppLanguage.current
 
     var body: some View {
         Form {
             Section("Language") {
-                Picker("Language", selection: $language) {
-                    Text("System (\(AppLanguage.systemName))").tag(AppLanguage.system)
-                    ForEach(AppLanguage.available, id: \.self) { language in
-                        Text(verbatim: language.name).tag(language)
-                    }
-                }
-                .onChange(of: language) { _, new in new.apply() }
-                if language != AppLanguage.atLaunch {
-                    HStack {
-                        Text("The new language applies after a restart.")
-                            .font(.callout)
-                            .foregroundStyle(.secondary)
-                        Spacer()
-                        Button("Restart Now") { AppLanguage.relaunch() }
-                    }
-                }
+                LanguagePicker()
             }
             Section("Appearance") {
                 Picker("Theme", selection: $theme) {
