@@ -91,7 +91,8 @@ public enum FileDownloader {
             switch error as? DownloadError {
             case .http(let status, _): throw NexusError.failed(status: status, serverMessage: nil)
             case .rateLimited: throw NexusError.rateLimited
-            case .badResponse, .rangesNotSupported: throw NexusError.failed(status: 0, serverMessage: nil)
+            case .badResponse, .rangesNotSupported, .responseTooLarge, .invalidRange:
+                throw NexusError.failed(status: 0, serverMessage: nil)
             case .checksumMismatch, .invalidChecksum, nil: throw error
             }
         }

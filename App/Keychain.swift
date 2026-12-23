@@ -1,6 +1,5 @@
 import FileKit
 import Foundation
-import Security
 
 /// Stores the user's personal Nexus Mods API key in the login Keychain, with
 /// FileKit's `Keychain` (the same service, account and label as before, so
@@ -18,14 +17,7 @@ enum Keychain {
     }
 
     static func saveNexusAPIKey(_ key: String) throws {
-        do {
-            try store.set(key, for: account)
-        } catch let error as FileKit.Keychain.Failure {
-            let status = error.status
-            throw NSError(domain: NSOSStatusErrorDomain, code: Int(status), userInfo: [
-                NSLocalizedDescriptionKey: SecCopyErrorMessageString(status, nil) as String? ?? String(localized: "Keychain error \(status)"),
-            ])
-        }
+        try store.set(key, for: account)
     }
 
     static func deleteNexusAPIKey() {

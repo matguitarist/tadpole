@@ -328,11 +328,15 @@ import Testing
         #expect(update.changes.first?.lines == ["New pigtails", "Patch 8 support"])
     }
 
-    @Test func noUpdateWhenCurrentUnknownOrUngrouped() {
-        let files = [file(10, "1.0", "OLD_VERSION", date: 100), file(12, "1.2", "MAIN", date: 300), file(30, "1", "MAIN", date: 50, group: nil)]
+    @Test func noUpdateWhenCurrentUnknownOrAmbiguous() {
+        let files = [
+            file(10, "1.0", "OLD_VERSION", date: 100),
+            file(12, "1.2", "MAIN", date: 300),
+            NexusFile(fileId: 30, name: "Hairpack Legacy", version: "1", category: "OPTIONAL", date: 50, groupId: nil),
+        ]
         #expect(NexusUpdate.find(installedFileID: 12, in: files) == nil)  // already the newest
         #expect(NexusUpdate.find(installedFileID: 99, in: files) == nil)  // deleted from Nexus
-        #expect(NexusUpdate.find(installedFileID: 30, in: files) == nil)  // no group
+        #expect(NexusUpdate.find(installedFileID: 30, in: files) == nil)  // ungrouped optional with no matching name
         // A newer version that was archived again isn't offered.
         #expect(NexusUpdate.find(installedFileID: 10, in: [file(10, "1.0", "MAIN", date: 100), file(11, "1.1", "ARCHIVED", date: 200)]) == nil)
     }
