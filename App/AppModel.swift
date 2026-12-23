@@ -86,6 +86,10 @@ final class AppModel {
         didSet { refreshScriptExtenderReasons() }
     }
     var scriptExtenderState = ScriptExtenderState.notInstalled
+    /// Game builds the installed Script Extender library supports, oldest first.
+    var scriptExtenderBuilds: [String] = []
+    /// An update Steam is about to install for the game.
+    var gameUpdate: GameUpdate?
     /// What's being done (downloading, installing…), shown in Settings.
     var scriptExtenderTask: String?
     var scriptExtenderProgress: Double?

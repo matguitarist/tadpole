@@ -4,6 +4,156 @@
     "" : {
 
     },
+    "Source" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Source"
+          }
+        }
+      }
+    },
+    "Get it from" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Provenance"
+          }
+        }
+      }
+    },
+    "tdimino (original)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tdimino (original)"
+          }
+        }
+      }
+    },
+    "mageweaver (fork)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mageweaver (fork)"
+          }
+        }
+      }
+    },
+    "The original project." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le projet d’origine."
+          }
+        }
+      }
+    },
+    "A separate version of the original, with its own fixes and version numbers. Mods can behave differently with it: back up your saves before switching." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une version distincte de l’original, avec ses propres correctifs et numéros de version. Les mods peuvent s’y comporter autrement : sauvegardez vos parties avant de changer."
+          }
+        }
+      }
+    },
+    "Installed from" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installé depuis"
+          }
+        }
+      }
+    },
+    "Not in its release notes" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Absent de ses notes de version"
+          }
+        }
+      }
+    },
+    "Switch to %@ %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passer à %1$@ %2$@"
+          }
+        }
+      }
+    },
+    "game update waiting" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mise à jour du jeu en attente"
+          }
+        }
+      }
+    },
+    "The installed Script Extender was made for game build %@, not yours. It runs in a limited mode, with some features off, until a release supports your build." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le Script Extender installé a été fait pour le build %@ du jeu, pas le vôtre. Il tourne en mode limité, avec certaines fonctions désactivées, jusqu’à ce qu’une version prenne en charge votre build."
+          }
+        }
+      }
+    },
+    "Steam will update the game on %@, or when you start it. Some Script Extender features may turn off until a release supports the new build." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steam mettra le jeu à jour le %@, ou quand vous le lancerez. Certaines fonctions du Script Extender pourraient être désactivées jusqu’à ce qu’une version prenne en charge le nouveau build."
+          }
+        }
+      }
+    },
+    "Steam has an update for the game and installs it when you start it. Some Script Extender features may turn off until a release supports the new build." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steam a une mise à jour pour le jeu et l’installe quand vous le lancez. Certaines fonctions du Script Extender pourraient être désactivées jusqu’à ce qu’une version prenne en charge le nouveau build."
+          }
+        }
+      }
+    },
+    "Two versions exist: **tdimino**'s, the original, and **mageweaver**'s, a fork with its own fixes. Choose one under **Source** in Settings, then click **Switch**. Tadpole then follows that one's releases." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il existe deux versions : celle de **tdimino**, l’originale, et celle de **mageweaver**, un fork avec ses propres correctifs. Choisissez-en une sous **Source** dans les réglages, puis cliquez sur **Passer à**. Tadpole suit alors les versions de celle-ci."
+          }
+        }
+      }
+    },
+    "When Steam has a game update waiting, the bar at the bottom of the window and Settings say so: the Script Extender may lose features until a release supports the new build." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quand Steam a une mise à jour du jeu en attente, la barre en bas de la fenêtre et les réglages le disent : le Script Extender peut perdre des fonctions jusqu’à ce qu’une version prenne en charge le nouveau build."
+          }
+        }
+      }
+    },
     " (Premium)" : {
       "localizations" : {
         "fr" : {

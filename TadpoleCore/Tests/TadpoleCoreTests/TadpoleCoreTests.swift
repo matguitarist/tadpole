@@ -452,8 +452,8 @@ import Testing
 
 @Suite struct ScriptExtenderMacTests {
     func release(_ notes: String) -> ScriptExtenderRelease {
-        ScriptExtenderRelease(version: "0.44.0", publishedAt: .now, pageURL: ScriptExtenderMac.releasesURL, notes: notes,
-                              zipURL: ScriptExtenderMac.releasesURL, checksumURL: nil)
+        ScriptExtenderRelease(version: "0.44.0", publishedAt: .now, pageURL: ScriptExtenderSource.tdimino.releasesURL, notes: notes,
+                              zipURL: ScriptExtenderSource.tdimino.releasesURL, checksumURL: nil)
     }
 
     @Test func readsTheGameBuildsFromTheNotes() {
@@ -477,13 +477,13 @@ import Testing
             .init(id: 2, name: "bg3se-macos.zip", url: base.appending(path: "bg3se-macos.zip"), size: 10),
             .init(id: 3, name: "bg3se-macos.zip.sha256", url: base.appending(path: "bg3se-macos.zip.sha256"), size: 1),
         ])
-        let release = try ScriptExtenderMac.release(from: github)
+        let release = try ScriptExtenderMac.release(from: github, source: .tdimino)
         #expect(release.version == "0.44.0")
         #expect(release.zipURL.lastPathComponent == "bg3se-macos.zip")
         #expect(release.checksumURL?.lastPathComponent == "bg3se-macos.zip.sha256")
-        #expect(release.pageURL == ScriptExtenderMac.releasesURL)
+        #expect(release.pageURL == ScriptExtenderSource.tdimino.releasesURL)
         #expect(throws: ScriptExtenderMac.InstallError.self) {
-            try ScriptExtenderMac.release(from: GitHubRelease(id: 2, tag: "v1", name: "v1"))
+            try ScriptExtenderMac.release(from: GitHubRelease(id: 2, tag: "v1", name: "v1"), source: .tdimino)
         }
     }
 
@@ -502,6 +502,63 @@ import Testing
         let json = #"{"version":"0.44.0","publishedAt":0,"pageURL":"https://github.com","notes":"","zipURL":"https://github.com/a.zip"}"#
         let release = try JSONDecoder().decode(ScriptExtenderRelease.self, from: Data(json.utf8))
         #expect(release.sha256 == nil && release.checksumURL == nil)
+    }
+
+    @Test func knowsWhoseReleaseItIs() {
+        func source(_ zip: String) -> ScriptExtenderSource? {
+            ScriptExtenderRelease(version: "1", publishedAt: .now, pageURL: ScriptExtenderSource.tdimino.releasesURL, notes: "",
+                                  zipURL: URL(string: zip)!, checksumURL: nil).source
+        }
+        #expect(source("https://github.com/tdimino/bg3se-macos/releases/download/v0.44.0/a.zip") == .tdimino)
+        #expect(source("https://github.com/mageweaver/bg3se-macos/releases/download/v0.49.0/a.zip") == .mageweaver)
+        #expect(source("https://github.com/someone/bg3se-macos/releases/download/v1/a.zip") == nil)
+        #expect(source("https://example.com/tdimino/a.zip") == nil)
+        #expect(ScriptExtenderSource.mageweaver.releasesURL.absoluteString == "https://github.com/mageweaver/bg3se-macos/releases")
+    }
+
+    @Test func readsTheGameBuildsFromTheLibrary() throws {
+        let file = FileManager.default.temporaryDirectory.appending(path: "library-\(UUID().uuidString).dylib")
+        defer { try? FileManager.default.removeItem(at: file) }
+        let strings = ["\u{1}\u{2}", "4.1.1.7631656", "verified only for game build 4.1.1.9999999", "0.49.0", "4.1.1.7398727", "4.1.1.7631656", "4.1.1.10000000"]
+        try Data((strings.joined(separator: "\0") + "\0").utf8).write(to: file)
+        #expect(ScriptExtenderMac.gameBuilds(inLibrary: file) == ["4.1.1.7398727", "4.1.1.7631656", "4.1.1.10000000"])
+        #expect(ScriptExtenderMac.gameBuilds(inLibrary: file.appending(path: "missing")) == [])
+    }
+}
+
+@Suite struct GameUpdateTests {
+    /// A Steam library whose manifest for the game has these values.
+    func pending(flags: Int, build: String = "1", target: String = "1", scheduled: Int = 0, now: Date = .now) throws -> GameUpdate? {
+        let library = FileManager.default.temporaryDirectory.appending(path: "steam-\(UUID().uuidString)", directoryHint: .isDirectory)
+        defer { try? FileManager.default.removeItem(at: library) }
+        let app = library.appending(path: "steamapps/common/Baldurs Gate 3/Baldur's Gate 3.app", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: app, withIntermediateDirectories: true)
+        let manifest = """
+            "AppState"
+            {
+                "appid" "\(GamePaths.steamAppID)"
+                "installdir" "Baldurs Gate 3"
+                "StateFlags" "\(flags)"
+                "buildid" "\(build)"
+                "TargetBuildID" "\(target)"
+                "ScheduledAutoUpdate" "\(scheduled)"
+            }
+            """
+        try Data(manifest.utf8).write(to: library.appending(path: "steamapps/appmanifest_\(GamePaths.steamAppID).acf"))
+        return GameUpdate.pending(for: app, now: now)
+    }
+
+    @Test func findsTheUpdateSteamHasWaiting() throws {
+        let now = Date(timeIntervalSince1970: 1_798_000_000)
+        #expect(try pending(flags: 6, build: "25605617", target: "27290467", scheduled: 1_798_274_670, now: now)
+                == GameUpdate(scheduled: Date(timeIntervalSince1970: 1_798_274_670)))
+        #expect(try pending(flags: 6, scheduled: 1_797_000_000, now: now) == GameUpdate(scheduled: nil))
+        #expect(try pending(flags: 6) == GameUpdate(scheduled: nil))
+        #expect(try pending(flags: 4) == nil)
+    }
+
+    @Test func ignoresGamesOutsideSteam() {
+        #expect(GameUpdate.pending(for: URL(filePath: "/Applications/Baldur's Gate 3.app")) == nil)
     }
 }
 

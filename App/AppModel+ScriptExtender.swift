@@ -1,6 +1,6 @@
-// The Script Extender for macOS (tdimino/bg3se-macos): installed into the
-// game on request, kept up to date from its GitHub releases, and applied
-// again after game updates (Steam replaces the patched executable).
+// The Script Extender for macOS (bg3se-macos, tdimino's or mageweaver's):
+// installed into the game on request, kept up to date from its GitHub
+// releases, and applied again after game updates (Steam replaces the patched executable).
 
 import AppKit
 import TadpoleCore
@@ -65,9 +65,42 @@ extension AppModel {
     /// (as far as the macOS version supports them).
     var scriptExtenderIsActive: Bool { scriptExtenderState == .active || scriptExtenderState == .installedElsewhere }
 
-    /// A newer release than the installed one.
+    /// Whose Script Extender to install and follow (Settings → Script Extender).
+    var scriptExtenderSource: ScriptExtenderSource {
+        UserDefaults.standard.string(forKey: Preferences.scriptExtenderSource).flatMap(ScriptExtenderSource.init) ?? .tdimino
+    }
+
+    /// Whether the installed Script Extender supports the game's build: from
+    /// its library, or else its release notes. nil: neither says.
+    var scriptExtenderSupportsGame: Bool? {
+        guard let build = scriptExtenderGame?.build else { return nil }
+        if !scriptExtenderBuilds.isEmpty { return scriptExtenderBuilds.contains(build) }
+        return scriptExtender?.release.supports(gameBuild: build)
+    }
+
+    /// The newest game build the installed Script Extender supports.
+    var scriptExtenderMadeFor: String {
+        scriptExtenderBuilds.last ?? scriptExtender?.release.gameBuilds.last ?? ""
+    }
+
+    /// The chosen source's release, when the installed one is another's.
+    /// Their version numbers don't compare, so it isn't an update.
+    var scriptExtenderSwitch: ScriptExtenderRelease? {
+        guard let installed = scriptExtender?.release, let latest = scriptExtenderLatest,
+              latest.source != installed.source else { return nil }
+        return latest
+    }
+
+    /// Another source was chosen: its latest release replaces the other's.
+    func scriptExtenderSourceChanged() async {
+        scriptExtenderLatest = nil
+        await checkScriptExtenderRelease()
+    }
+
+    /// A newer release than the installed one, from the same source.
     var scriptExtenderUpdate: ScriptExtenderRelease? {
         guard let installed = scriptExtender?.release, let latest = scriptExtenderLatest,
+              latest.source == installed.source,
               ScriptExtenderMac.isNewer(latest.version, than: installed.version) else { return nil }
         return latest
     }
@@ -78,9 +111,20 @@ extension AppModel {
     /// Reads the game's files again (at launch, when Tadpole comes back to
     /// the front, after changes).
     func refreshScriptExtenderState() {
-        guard let game = scriptExtenderGame else { return scriptExtenderState = .notInstalled }
+        guard let game = scriptExtenderGame else {
+            scriptExtenderBuilds = []
+            gameUpdate = nil
+            return scriptExtenderState = .notInstalled
+        }
+        let copy = ScriptExtenderRecord.library
         Task {
-            let (patched, hasLibrary) = await Task.detached { (game.isPatched, game.hasLibrary) }.value
+            let (patched, hasLibrary, builds, update) = await Task.detached {
+                let hasLibrary = game.hasLibrary
+                return (game.isPatched, hasLibrary, ScriptExtenderMac.gameBuilds(inLibrary: hasLibrary ? game.library : copy),
+                        GameUpdate.pending(for: game.app))
+            }.value
+            scriptExtenderBuilds = builds
+            gameUpdate = update
             scriptExtenderState = switch (scriptExtender != nil, patched && hasLibrary) {
             case (_, true): scriptExtender == nil ? .installedElsewhere : .active
             case (true, false): .needsReapply
@@ -92,14 +136,16 @@ extension AppModel {
     /// The newest release on GitHub. Errors are kept quiet: it's checked
     /// again with the next update check.
     func checkScriptExtenderRelease(notify: Bool = false) async {
-        guard let latest = try? await ScriptExtenderMac.latestRelease() else { return }
+        let source = scriptExtenderSource
+        guard let latest = try? await ScriptExtenderMac.latestRelease(from: source),
+              source == scriptExtenderSource else { return }  // another was chosen meanwhile
         let wasKnown = scriptExtenderUpdate?.version == latest.version
         scriptExtenderLatest = latest
         guard notify, !wasKnown, let update = scriptExtenderUpdate else { return }
         // Better news than "an update": it's made for the game's build, and
         // the installed one isn't.
         if let build = scriptExtenderGame?.build, update.supports(gameBuild: build) == true,
-           scriptExtender?.release.supports(gameBuild: build) != true {
+           scriptExtenderSupportsGame != true {
             UpdateNotifications.postScriptExtenderSupportsBuild(update, build: build)
         } else {
             UpdateNotifications.postScriptExtender(update)
@@ -125,8 +171,8 @@ extension AppModel {
                 refreshScriptExtenderState()
             }
             do {
-                let release = if let release { release } else { try await ScriptExtenderMac.latestRelease() }
-                scriptExtenderLatest = scriptExtenderLatest ?? release
+                let release = if let release { release } else { try await ScriptExtenderMac.latestRelease(from: scriptExtenderSource) }
+                if scriptExtenderLatest == nil, release.source == scriptExtenderSource { scriptExtenderLatest = release }
                 scriptExtenderTask = String(localized: "Downloading the Script Extender \(release.version)…")
                 let downloaded = try await ScriptExtenderMac.download(release) { progress in
                     Task { @MainActor in AppModel.shared.scriptExtenderProgress = progress }

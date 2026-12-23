@@ -16,6 +16,7 @@ enum Preferences {
     static let backupBeforePlay = "backupBeforePlay"  // default on
     static let showModPictures = "showModPictures"  // default on
     static let showAdultContent = "showAdultContent"  // default off: Nexus mods and collections marked adult
+    static let scriptExtenderSource = "scriptExtenderSource"  // whose bg3se-macos (ScriptExtenderSource), default the original
     static let setupCompleted = "setupCompleted"  // the setup assistant was finished or skipped
 }
 

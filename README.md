@@ -87,7 +87,9 @@ It can also install [bg3se-macos](https://github.com/tdimino/bg3se-macos), an
 independent rebuild of the Script Extender for Macs with Apple silicon, from
 **Settings → Script Extender**. Tadpole checks each download, keeps it up to
 date, applies it again after game updates, and tells you when a release
-wasn't made for your game build. It's unofficial and not every feature works
+wasn't made for your game build or when Steam is about to update the game.
+You can also choose [mageweaver's fork](https://github.com/mageweaver/bg3se-macos),
+which has its own fixes. It's unofficial and not every feature works
 yet: back up your saves before playing with Script Extender mods.
 
 <img src="docs/screenshots/script-extender-settings.webp" alt="Settings → Script Extender" width="460">

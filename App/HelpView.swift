@@ -175,7 +175,9 @@ struct HelpView: View {
             HelpText("Tadpole marks those mods with a **Script Extender** badge. Mods that only change looks, items, hair, dice or text don't need it and work normally.")
             HelpSection("The macOS version") {
                 HelpText("**bg3se-macos** is an independent rebuild of the Script Extender for Macs with Apple silicon. Install it in **Settings → Script Extender**: Tadpole downloads the latest release, checks it, and adds it to the game. Most of the Windows version works, not all of it, and it's unofficial: back up your saves before playing with Script Extender mods.")
+                HelpText("Two versions exist: **tdimino**'s, the original, and **mageweaver**'s, a fork with its own fixes. Choose one under **Source** in Settings, then click **Switch**. Tadpole then follows that one's releases.")
                 HelpText("Tadpole checks for new releases with your mod updates and lists them on the **Updates** page. Each release is made for a game build: if it isn't yours, Settings says so, and it may run with some features off until a release supports your build.")
+                HelpText("When Steam has a game update waiting, the bar at the bottom of the window and Settings say so: the Script Extender may lose features until a release supports the new build.")
                 HelpText("Steam replaces the game's program when the game updates, which removes the Script Extender. Tadpole notices, and applies it again before you press **Play** (or click **Apply Again** on the Load Order page). **Remove** in Settings puts the game's original program back.")
                 HelpText("If macOS stops Tadpole from changing the game, turn Tadpole on in **System Settings → Privacy & Security → App Management**.")
             }

@@ -139,7 +139,7 @@ struct TadpoleHelpItems: View {
         Divider()
         Link("Baldur's Gate 3 Mods on Nexus Mods", destination: AppLinks.nexusBG3)
         Link("About the Script Extender", destination: AppLinks.scriptExtender)
-        Link("About bg3se-macos (the Script Extender for Macs)", destination: ScriptExtenderMac.projectURL)
+        Button("About bg3se-macos (the Script Extender for Macs)") { NSWorkspace.shared.open(AppModel.shared.scriptExtenderSource.projectURL) }
     }
 }
 

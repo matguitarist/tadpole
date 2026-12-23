@@ -104,7 +104,6 @@ private struct ScriptExtenderIndicator: View {
 
     var body: some View {
         let installed = model.scriptExtender?.release
-        let build = model.scriptExtenderGame?.build
         switch model.scriptExtenderState {
         case .notInstalled:
             VersionIndicator(color: .gray, text: String(localized: "Script Extender not installed"),
@@ -126,9 +125,11 @@ private struct ScriptExtenderIndicator: View {
                     Button("Update") { model.installScriptExtender(update) }
                         .disabled(model.scriptExtenderTask != nil)
                 }
-            } else if let installed, let build, installed.supports(gameBuild: build) == false {
+            } else if model.scriptExtenderSupportsGame == false, let build = model.scriptExtenderGame?.build {
                 VersionIndicator(color: .yellow, text: text + " · " + String(localized: "limited mode"),
-                                 help: String(localized: "This release was made for game build \(installed.gameBuilds.joined(separator: ", ")), not \(build): some features are off until a release supports it."))
+                                 help: String(localized: "This release was made for game build \(model.scriptExtenderMadeFor), not \(build): some features are off until a release supports it."))
+            } else if let update = model.gameUpdate {
+                VersionIndicator(color: .yellow, text: text + " · " + String(localized: "game update waiting"), help: update.warning)
             } else {
                 VersionIndicator(color: .green, text: text, help: String(localized: "The Script Extender is installed."))
             }
@@ -138,6 +139,17 @@ private struct ScriptExtenderIndicator: View {
     private func showSettings() {
         UserDefaults.standard.set("scriptExtender", forKey: Preferences.settingsTab)
         openSettings()
+    }
+}
+
+extension GameUpdate {
+    /// What the update waiting in Steam can do to the Script Extender.
+    var warning: String {
+        if let scheduled {
+            String(localized: "Steam will update the game on \(scheduled.formatted(date: .long, time: .shortened)), or when you start it. Some Script Extender features may turn off until a release supports the new build.")
+        } else {
+            String(localized: "Steam has an update for the game and installs it when you start it. Some Script Extender features may turn off until a release supports the new build.")
+        }
     }
 }
 

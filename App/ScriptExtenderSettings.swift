@@ -7,6 +7,7 @@ import TadpoleCore
 struct ScriptExtenderSettings: View {
     @Environment(AppModel.self) private var model
     @AppStorage(Preferences.reportAfterPlaying) private var reportAfterPlaying = true
+    @AppStorage(Preferences.scriptExtenderSource) private var source = ScriptExtenderSource.tdimino
 
     var body: some View {
         Form {
@@ -17,7 +18,6 @@ struct ScriptExtenderSettings: View {
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
-                Link("About bg3se-macos", destination: ScriptExtenderMac.projectURL)
             }
 
             Section("Status") {
@@ -27,9 +27,11 @@ struct ScriptExtenderSettings: View {
                 if let build = model.scriptExtenderGame?.build {
                     LabeledContent("Game build") { Text(verbatim: build) }
                 }
-                if let release = model.scriptExtender?.release ?? model.scriptExtenderLatest {
-                    compatibility(release)
+                if let installed = model.scriptExtender?.release.source {
+                    LabeledContent("Installed from") { Text(verbatim: installed.repository) }
                 }
+                compatibility
+                if model.scriptExtenderIsActive, let update = model.gameUpdate { warning(Text(update.warning)) }
                 if let task = model.scriptExtenderTask {
                     HStack {
                         if let progress = model.scriptExtenderProgress {
@@ -41,6 +43,22 @@ struct ScriptExtenderSettings: View {
                     }
                 }
                 actions
+            }
+
+            Section("Source") {
+                Picker("Get it from", selection: $source) {
+                    Text("tdimino (original)").tag(ScriptExtenderSource.tdimino)
+                    Text("mageweaver (fork)").tag(ScriptExtenderSource.mageweaver)
+                }
+                .disabled(model.scriptExtenderTask != nil)
+                .onChange(of: source) { Task { await model.scriptExtenderSourceChanged() } }
+                Text(source == .tdimino
+                     ? "The original project."
+                     : "A separate version of the original, with its own fixes and version numbers. Mods can behave differently with it: back up your saves before switching.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Link("About bg3se-macos", destination: source.projectURL)
             }
 
             Section {
@@ -61,8 +79,10 @@ struct ScriptExtenderSettings: View {
                     LabeledContent("Published") {
                         Text(latest.publishedAt, format: .dateTime.year().month().day())
                     }
-                    if !latest.gameBuilds.isEmpty {
-                        LabeledContent("Made for game build") {
+                    LabeledContent("Made for game build") {
+                        if latest.gameBuilds.isEmpty {
+                            Text("Not in its release notes")
+                        } else {
                             Text(verbatim: latest.gameBuilds.joined(separator: ", "))
                         }
                     }
@@ -109,16 +129,24 @@ struct ScriptExtenderSettings: View {
         }
     }
 
-    /// Whether the release notes name the game's build.
+    /// The installed Script Extender, or else the latest release, doesn't
+    /// support the game's build.
     @ViewBuilder
-    private func compatibility(_ release: ScriptExtenderRelease) -> some View {
-        if let build = model.scriptExtenderGame?.build, release.supports(gameBuild: build) == false {
-            Label("Version \(release.version) was made for game build \(release.gameBuilds.joined(separator: ", ")), not yours. It may run in a limited mode, with some features off, until a release supports your build.",
-                  systemImage: "exclamationmark.triangle")
-                .font(.callout)
-                .foregroundStyle(.orange)
-                .fixedSize(horizontal: false, vertical: true)
+    private var compatibility: some View {
+        if model.scriptExtenderState != .notInstalled {
+            if model.scriptExtenderSupportsGame == false {
+                warning(Text("The installed Script Extender was made for game build \(model.scriptExtenderMadeFor), not yours. It runs in a limited mode, with some features off, until a release supports your build."))
+            }
+        } else if let build = model.scriptExtenderGame?.build, let latest = model.scriptExtenderLatest, latest.supports(gameBuild: build) == false {
+            warning(Text("Version \(latest.version) was made for game build \(latest.gameBuilds.joined(separator: ", ")), not yours. It may run in a limited mode, with some features off, until a release supports your build."))
         }
+    }
+
+    private func warning(_ text: Text) -> some View {
+        Label { text } icon: { Image(systemName: "exclamationmark.triangle") }
+            .font(.callout)
+            .foregroundStyle(.orange)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     @ViewBuilder
@@ -132,7 +160,10 @@ struct ScriptExtenderSettings: View {
             case .needsReapply:
                 Button("Apply Again") { model.reapplyScriptExtender() }.disabled(busy)
             case .active, .installedElsewhere:
-                if let update = model.scriptExtenderUpdate ?? (model.scriptExtenderState == .installedElsewhere ? model.scriptExtenderLatest : nil) {
+                if let other = model.scriptExtenderSwitch {
+                    Button("Switch to \(other.source?.owner ?? "") \(other.version)") { model.installScriptExtender(other) }
+                        .disabled(busy)
+                } else if let update = model.scriptExtenderUpdate ?? (model.scriptExtenderState == .installedElsewhere ? model.scriptExtenderLatest : nil) {
                     Button(model.scriptExtenderState == .installedElsewhere
                            ? String(localized: "Install \(update.version) with Tadpole")
                            : String(localized: "Update to \(update.version)")) {

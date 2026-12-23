@@ -48,7 +48,7 @@ Tout est expliqué dans **Aide → Aide de Tadpole** (`⌘?`).
 
 ### Script Extender
 
-Tadpole repère les mods qui exigent Norbyte’s Script Extender et peut installer [bg3se-macos](https://github.com/tdimino/bg3se-macos) (Apple Silicon) depuis **Réglages → Script Extender**, le maintenir à jour et afficher son journal en direct avec filtres et recherche.
+Tadpole repère les mods qui exigent Norbyte’s Script Extender et peut installer [bg3se-macos](https://github.com/tdimino/bg3se-macos) (Apple Silicon) ou [le fork de mageweaver](https://github.com/mageweaver/bg3se-macos) depuis **Réglages → Script Extender**, le maintenir à jour, vous prévenir quand il ne prend pas en charge votre build du jeu ou que Steam va mettre le jeu à jour, et afficher son journal en direct avec filtres et recherche.
 
 <img src="docs/screenshots/script-extender-settings.webp" alt="Réglages Script Extender" width="460">
 

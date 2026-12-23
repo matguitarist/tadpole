@@ -1,12 +1,27 @@
-// The Script Extender for macOS (github.com/tdimino/bg3se-macos), an
-// independent rebuild of Norbyte's Windows-only BG3SE: its releases on
-// GitHub, and installing one into the game the way its own install.sh does
+// The Script Extender for macOS (github.com/tdimino/bg3se-macos, or
+// mageweaver's fork of it), an independent rebuild of Norbyte's Windows-only
+// BG3SE: its releases on GitHub, and installing one into the game the way its own install.sh does
 // (the library next to the game's executable, the executable patched to load
 // it and signed again ad hoc, the original kept as a backup).
 
 import DownloadKit
 import Foundation
 import ProcessKit
+
+/// Whose bg3se-macos Tadpole installs. Both release the same library, which
+/// installs the same way and writes the same log.
+public enum ScriptExtenderSource: String, CaseIterable, Identifiable, Sendable {
+    /// The original project.
+    case tdimino
+    /// A fork of it, with its own fixes and version numbers.
+    case mageweaver
+
+    public var id: String { rawValue }
+    public var owner: String { rawValue }
+    public var repository: String { "\(owner)/\(ScriptExtenderMac.repositoryName)" }
+    public var projectURL: URL { URL(string: "https://github.com/\(repository)")! }
+    public var releasesURL: URL { projectURL.appending(path: "releases") }
+}
 
 public struct ScriptExtenderRelease: Codable, Hashable, Sendable {
     public let version: String       // "0.44.0"
@@ -18,6 +33,12 @@ public struct ScriptExtenderRelease: Codable, Hashable, Sendable {
     /// The zip's SHA-256 when GitHub publishes its digest (releases cached
     /// before Tadpole read it have none, and use `checksumURL`).
     public var sha256: String? = nil
+
+    /// Whose release it is, from its download link.
+    public var source: ScriptExtenderSource? {
+        guard zipURL.host() == "github.com" else { return nil }
+        return zipURL.pathComponents.dropFirst().first.flatMap { ScriptExtenderSource(rawValue: $0.lowercased()) }
+    }
 
     /// Game builds the release notes name ("4.1.1.7398727"): the builds it
     /// was made and tested for.
@@ -32,12 +53,9 @@ public struct ScriptExtenderRelease: Codable, Hashable, Sendable {
 }
 
 public enum ScriptExtenderMac {
-    public static let owner = "tdimino", repositoryName = "bg3se-macos"
-    public static let repository = "\(owner)/\(repositoryName)"
+    public static let repositoryName = "bg3se-macos"
     /// Sent with every request to GitHub.
     static let userAgent = "Tadpole-macOS"
-    public static let projectURL = URL(string: "https://github.com/\(repository)")!
-    public static let releasesURL = URL(string: "https://github.com/\(repository)/releases")!
     public static let libraryName = "libbg3se.dylib"
     public static let installName = "@loader_path/libbg3se.dylib"
     /// The same name as install.sh's, so either can undo the other.
@@ -69,25 +87,25 @@ public enum ScriptExtenderMac {
 
     // MARK: Releases
 
-    /// The newest release on GitHub (drafts and pre-releases aren't listed
-    /// as latest).
-    public static func latestRelease() async throws -> ScriptExtenderRelease {
+    /// The source's newest release on GitHub (drafts and pre-releases aren't
+    /// listed as latest).
+    public static func latestRelease(from source: ScriptExtenderSource) async throws -> ScriptExtenderRelease {
         let release: GitHubRelease
         do {
-            release = try await GitHubRelease.latest(owner: owner, repo: repositoryName, options: DownloadOptions(userAgent: userAgent))
+            release = try await GitHubRelease.latest(owner: source.owner, repo: repositoryName, options: DownloadOptions(userAgent: userAgent))
         } catch is DownloadError {
             throw URLError(.badServerResponse)
         }
-        return try self.release(from: release)
+        return try self.release(from: release, source: source)
     }
 
     /// Tadpole's pick from a GitHub release: its zip, and the zip's
     /// "<name>.sha256" file or digest.
-    static func release(from release: GitHubRelease) throws -> ScriptExtenderRelease {
+    static func release(from release: GitHubRelease, source: ScriptExtenderSource) throws -> ScriptExtenderRelease {
         guard let zip = release.assets.first(where: { $0.name.hasSuffix(".zip") }) else { throw InstallError.noDownload }
         let checksum = release.asset(named: zip.name + ".sha256")
         return ScriptExtenderRelease(version: release.version, publishedAt: release.published ?? .now,
-                                     pageURL: release.page ?? releasesURL, notes: release.notes,
+                                     pageURL: release.page ?? source.releasesURL, notes: release.notes,
                                      zipURL: zip.url, checksumURL: checksum?.url, sha256: zip.sha256)
     }
 
@@ -124,6 +142,27 @@ public enum ScriptExtenderMac {
             if url.lastPathComponent == libraryName, !url.pathComponents.contains("__MACOSX") { return url }
         }
         throw InstallError.libraryMissing
+    }
+
+    /// Game builds a library has addresses for, oldest first: its table of
+    /// builds is in the file as whole strings ("4.1.1.7398727"). Surer than
+    /// the release notes, which don't always name them. Builds that are only
+    /// part of a longer message don't count.
+    public static func gameBuilds(inLibrary library: URL) -> [String] {
+        guard let data = try? Data(contentsOf: library, options: .mappedIfSafe) else { return [] }
+        let longest = 24
+        var found: Set<String> = []
+        data.withUnsafeBytes { (bytes: UnsafeRawBufferPointer) in
+            var start = 0  // of the current string, after a NUL
+            for index in bytes.indices where bytes[index] == 0 {
+                if index > start, index - start <= longest, (0x30...0x39).contains(bytes[start]) {
+                    let text = String(decoding: bytes[start..<index], as: UTF8.self)
+                    if text.wholeMatch(of: #/\d+\.\d+\.\d+\.\d{6,}/#) != nil { found.insert(text) }
+                }
+                start = index + 1
+            }
+        }
+        return found.sorted { $0.compare($1, options: .numeric) == .orderedAscending }
     }
 
     // MARK: The game
