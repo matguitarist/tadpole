@@ -3,6 +3,20 @@
     <channel>
         <title>Tadpole</title>
         <item>
+            <title>0.7.0</title>
+            <pubDate>Wed, 23 Dec 2026 17:35:25 -0500</pubDate>
+            <sparkle:version>16</sparkle:version>
+            <sparkle:shortVersionString>0.7.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description sparkle:format="markdown"><![CDATA[## Choose your Script Extender, and know when a game update may limit it
+
+- Settings › Script Extender has a new Source: tdimino's original bg3se-macos, or mageweaver's fork with its own fixes. Choose one, click Switch, and Tadpole follows that one's releases.
+- Tadpole now reads which game builds the installed Script Extender supports from the Script Extender itself, so the limited mode warning no longer depends on the release notes.
+- When Steam has a game update waiting, the status bar and Settings warn you that some Script Extender features may turn off, and say when Steam plans to install it.
+]]></description>
+            <enclosure url="https://github.com/matguitarist/tadpole/releases/download/v0.7.0/Tadpole-0.7.0.zip" length="9510175" type="application/octet-stream" sparkle:edSignature="p6XPvNk0YmXqiN7E7c7/zS294eu0+m29LFWctvW6ttGi2IyrdZSSmgiXCB2+MIGkrMjgbYBFfs0Ew/p4SD0QDw=="/>
+        </item>
+        <item>
             <title>0.6.3</title>
             <pubDate>Wed, 23 Dec 2026 10:30:19 -0500</pubDate>
             <sparkle:version>15</sparkle:version>
