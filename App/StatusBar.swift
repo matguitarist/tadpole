@@ -6,31 +6,59 @@ import SwiftUI
 import TadpoleCore
 
 struct StatusBar: View {
-    @Environment(AppModel.self) private var model
-
     var body: some View {
-        HStack(spacing: 14) {
-            GameIndicator()
-            ScriptExtenderIndicator()
-            if let task = model.scriptExtenderTask {
-                Divider().frame(height: 14)
-                HStack(spacing: 8) {
-                    if let progress = model.scriptExtenderProgress {
-                        ProgressView(value: progress).progressViewStyle(.linear).frame(width: 110)
-                    } else {
-                        ProgressView().controlSize(.small)
-                    }
-                    Text(task).font(.callout).foregroundStyle(.secondary).lineLimit(1)
-                }
-            }
-            Spacer(minLength: 0)
-            DownloadsIndicator()
+        // A narrow window drops the progress's text, then the notes beside the versions.
+        ViewThatFits(in: .horizontal) {
+            StatusBarRow(isCompact: false, showsTaskText: true)
+            StatusBarRow(isCompact: false, showsTaskText: false)
+            StatusBarRow(isCompact: true, showsTaskText: false)
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 5)
         .frame(maxWidth: .infinity, minHeight: 30)
         .background(.bar)
         .overlay(alignment: .top) { Divider() }
+    }
+}
+
+private struct StatusBarRow: View {
+    @Environment(AppModel.self) private var model
+    let isCompact: Bool
+    let showsTaskText: Bool
+
+    var body: some View {
+        HStack(spacing: 14) {
+            GameIndicator(isCompact: isCompact)
+            ScriptExtenderIndicator(isCompact: isCompact)
+            if let task = model.scriptExtenderTask {
+                TaskProgress(text: task, progress: model.scriptExtenderProgress, showsText: showsTaskText)
+            } else if model.isCheckingUpdates || model.checkingScriptExtender != nil {
+                TaskProgress(text: String(localized: "Checking for updates…"), showsText: showsTaskText)
+            }
+            Spacer(minLength: 0)
+            DownloadsIndicator()
+        }
+    }
+}
+
+/// What Tadpole is doing, with a bar: how far it is, or moving when unknown.
+private struct TaskProgress: View {
+    let text: String
+    var progress: Double?
+    let showsText: Bool
+
+    var body: some View {
+        Divider().frame(height: 14)
+        HStack(spacing: 8) {
+            ProgressView(value: progress)
+                .progressViewStyle(.linear)
+                .frame(width: showsText ? 90 : 50)
+                .accessibilityLabel(text)
+            if showsText {
+                Text(text).font(.callout).foregroundStyle(.secondary).lineLimit(1)
+            }
+        }
+        .help(text)
     }
 }
 
@@ -85,12 +113,20 @@ private struct DownloadsIndicator: View {
 
 private struct GameIndicator: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.openURL) private var openURL
+    let isCompact: Bool
 
     var body: some View {
         if let version = model.gameVersion {
-            VersionIndicator(color: .green,
-                             text: model.gameIsRunning ? String(localized: "Baldur's Gate 3 \(version) · Running") : String(localized: "Baldur's Gate 3 \(version)"),
-                             help: String(localized: "The game's version, from Steam."))
+            let text = model.gameIsRunning ? String(localized: "Baldur's Gate 3 \(version) · Running") : String(localized: "Baldur's Gate 3 \(version)")
+            if let update = model.gameUpdate {
+                VersionIndicator(color: .yellow, text: text, notes: isCompact ? [] : [String(localized: "update available")],
+                                 help: update.explanation(withScriptExtender: model.scriptExtenderIsActive)) {
+                    Button("Show in Steam") { openURL(GamePaths.steamPage) }
+                }
+            } else {
+                VersionIndicator(color: .green, text: text, help: String(localized: "The game's version, from Steam."))
+            }
         } else {
             VersionIndicator(color: .red, text: String(localized: "Baldur's Gate 3 not found"),
                              help: String(localized: "Install the game through Steam, then run it once."))
@@ -101,6 +137,7 @@ private struct GameIndicator: View {
 private struct ScriptExtenderIndicator: View {
     @Environment(AppModel.self) private var model
     @Environment(\.openSettings) private var openSettings
+    let isCompact: Bool
 
     var body: some View {
         let installed = model.scriptExtender?.release
@@ -117,23 +154,37 @@ private struct ScriptExtenderIndicator: View {
                     .disabled(model.scriptExtenderTask != nil || model.gameIsRunning)
             }
         case .active, .installedElsewhere:
-            let version = installed?.version
-            let text = version.map { String(localized: "Script Extender \($0)") } ?? String(localized: "Script Extender")
-            if let update = model.scriptExtenderUpdate {
-                VersionIndicator(color: .yellow, text: text,
-                                 help: String(localized: "Version \(update.version) is available.")) {
+            let text = installed.map { String(localized: "Script Extender \($0.version)") } ?? String(localized: "Script Extender")
+            let update = model.scriptExtenderUpdate
+            let isLimited = model.scriptExtenderSupportsGame == false
+            VersionIndicator(color: update != nil || isLimited ? .yellow : .green, text: text,
+                             notes: isCompact ? [] : notes(isLimited: isLimited, update: update),
+                             help: help(isLimited: isLimited, update: update)) {
+                if let update {
                     Button("Update") { model.installScriptExtender(update) }
-                        .disabled(model.scriptExtenderTask != nil)
+                        .disabled(model.scriptExtenderTask != nil || model.gameIsRunning)
                 }
-            } else if model.scriptExtenderSupportsGame == false, let build = model.scriptExtenderGame?.build {
-                VersionIndicator(color: .yellow, text: text + " · " + String(localized: "limited mode"),
-                                 help: String(localized: "This release was made for game build \(model.scriptExtenderMadeFor), not \(build): some features are off until a release supports it."))
-            } else if let update = model.gameUpdate {
-                VersionIndicator(color: .yellow, text: text + " · " + String(localized: "game update waiting"), help: update.warning)
-            } else {
-                VersionIndicator(color: .green, text: text, help: String(localized: "The Script Extender is installed."))
             }
         }
+    }
+
+    private func notes(isLimited: Bool, update: ScriptExtenderRelease?) -> [String] {
+        [isLimited ? String(localized: "limited mode") : nil,
+         update.map { String(localized: "\($0.version) available") }].compactMap(\.self)
+    }
+
+    private func help(isLimited: Bool, update: ScriptExtenderRelease?) -> String {
+        var lines: [String] = []
+        if isLimited, let build = model.gameBuild {
+            lines.append(String(localized: "This release was made for game build \(model.scriptExtenderMadeFor), not \(build): some features are off until a release supports it."))
+        }
+        if let update {
+            lines.append(String(localized: "Version \(update.version) is available."))
+        } else if let latest = model.scriptExtenderLatest, latest.version == model.scriptExtender?.release.version,
+                  latest.source == model.scriptExtender?.release.source {
+            lines.append(String(localized: "It's the latest release."))
+        }
+        return lines.isEmpty ? String(localized: "The Script Extender is installed.") : lines.joined(separator: "\n")
     }
 
     private func showSettings() {
@@ -143,26 +194,30 @@ private struct ScriptExtenderIndicator: View {
 }
 
 extension GameUpdate {
-    /// What the update waiting in Steam can do to the Script Extender.
-    var warning: String {
-        if let scheduled {
-            String(localized: "Steam will update the game on \(scheduled.formatted(date: .long, time: .shortened)), or when you start it. Some Script Extender features may turn off until a release supports the new build.")
+    /// When Steam installs it, and what it can do to the Script Extender.
+    func explanation(withScriptExtender: Bool) -> String {
+        let when = if let scheduled {
+            String(localized: "Steam will update the game on \(scheduled.formatted(date: .long, time: .shortened)), or when you start it.")
         } else {
-            String(localized: "Steam has an update for the game and installs it when you start it. Some Script Extender features may turn off until a release supports the new build.")
+            String(localized: "Steam has an update for the game and installs it when you start it.")
         }
+        guard withScriptExtender else { return when }
+        return when + " " + String(localized: "Some Script Extender features may turn off until a release supports the new build.")
     }
 }
 
-/// A colored dot, a name and version, and an optional button.
+/// A colored dot, a name and version, what to know about it, and an optional button.
 private struct VersionIndicator<Action: View>: View {
     let color: Color
     let text: String
+    let notes: [String]
     let help: String
     @ViewBuilder let action: Action
 
-    init(color: Color, text: String, help: String, @ViewBuilder action: () -> Action = { EmptyView() }) {
+    init(color: Color, text: String, notes: [String] = [], help: String, @ViewBuilder action: () -> Action = { EmptyView() }) {
         self.color = color
         self.text = text
+        self.notes = notes
         self.help = help
         self.action = action()
     }
@@ -173,15 +228,15 @@ private struct VersionIndicator<Action: View>: View {
                 .fill(color)
                 .frame(width: 8, height: 8)
                 .shadow(color: color.opacity(0.6), radius: 2)
-            Text(text)
+            Text(([text] + notes).joined(separator: " · "))
                 .font(.callout)
                 .monospacedDigit()
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
-                .fixedSize()
             action
                 .buttonStyle(.link)
                 .font(.callout)
+                .fixedSize()
         }
         .help(help)
     }

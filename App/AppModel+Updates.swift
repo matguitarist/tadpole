@@ -51,6 +51,8 @@ extension AppModel {
         guard !isCheckingUpdates else { return }
         isCheckingUpdates = true
         defer { isCheckingUpdates = false }
+        // Beside the mods, which can take a while.
+        async let game: Void = checkGameUpdates(notify: notify)
 
         // Installed .pak files by the Nexus file they came from; mods linked
         // by hand (file unknown) are matched to a file below.
@@ -114,7 +116,7 @@ extension AppModel {
         }
         found.sort { $0.modName.localizedStandardCompare($1.modName) == .orderedAscending }
 
-        await checkScriptExtenderRelease(notify: notify)
+        await game
 
         let previous = Set(updates.map(\.id))
         updates = found
@@ -122,6 +124,12 @@ extension AppModel {
         updateCheckFailed = failures > 0 && filesByMod.isEmpty && !modIDs.isEmpty
         let new = found.filter { !previous.contains($0.id) }
         if notify, !new.isEmpty { UpdateNotifications.post(new) }
+    }
+
+    /// The game's update waiting in Steam, and the Script Extender's release.
+    private func checkGameUpdates(notify: Bool) async {
+        await readScriptExtenderState()
+        await checkScriptExtenderRelease(notify: notify)
     }
 
     /// Downloads the new version; the old .pak goes to the Trash once the new

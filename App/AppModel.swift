@@ -88,6 +88,13 @@ final class AppModel {
     var scriptExtenderState = ScriptExtenderState.notInstalled
     /// Game builds the installed Script Extender library supports, oldest first.
     var scriptExtenderBuilds: [String] = []
+    /// The game's build ("4.1.1.7398727"), as the Script Extender names it.
+    var gameBuild: String?
+    /// Whose latest release is being looked up now.
+    var checkingScriptExtender: ScriptExtenderSource?
+    /// When it was last looked up, and why that failed (nil: it didn't).
+    var lastScriptExtenderCheck: Date?
+    var scriptExtenderCheckError: String?
     /// An update Steam is about to install for the game.
     var gameUpdate: GameUpdate?
     /// What's being done (downloading, installing…), shown in Settings.
@@ -496,7 +503,7 @@ final class AppModel {
 
     /// Read again by load(): the status bar shows it on every page.
     private func readGameVersion() -> String? {
-        gameApp.flatMap { Bundle(url: $0)?.infoDictionary?["CFBundleShortVersionString"] as? String }
+        gameApp.flatMap { GamePaths.infoValue("CFBundleShortVersionString", of: $0) }
     }
 
     func openModsFolder() {

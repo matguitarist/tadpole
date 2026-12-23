@@ -4,6 +4,96 @@
     "" : {
 
     },
+    "update available" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mise à jour disponible"
+          }
+        }
+      }
+    },
+    "%@ available" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ disponible"
+          }
+        }
+      }
+    },
+    "Show in Steam" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher dans Steam"
+          }
+        }
+      }
+    },
+    "Checking for updates…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recherche de mises à jour…"
+          }
+        }
+      }
+    },
+    "It's the latest release." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C’est la dernière version."
+          }
+        }
+      }
+    },
+    "Couldn't check: %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérification impossible : %@"
+          }
+        }
+      }
+    },
+    "Steam will update the game on %@, or when you start it." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steam mettra le jeu à jour le %@, ou quand vous le lancerez."
+          }
+        }
+      }
+    },
+    "Steam has an update for the game and installs it when you start it." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steam a une mise à jour pour le jeu et l’installe quand vous le lancez."
+          }
+        }
+      }
+    },
+    "Some Script Extender features may turn off until a release supports the new build." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Certaines fonctions du Script Extender pourraient être désactivées jusqu’à ce qu’une version prenne en charge le nouveau build."
+          }
+        }
+      }
+    },
     "Source" : {
       "localizations" : {
         "fr" : {
@@ -94,42 +184,12 @@
         }
       }
     },
-    "game update waiting" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "mise à jour du jeu en attente"
-          }
-        }
-      }
-    },
     "The installed Script Extender was made for game build %@, not yours. It runs in a limited mode, with some features off, until a release supports your build." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le Script Extender installé a été fait pour le build %@ du jeu, pas le vôtre. Il tourne en mode limité, avec certaines fonctions désactivées, jusqu’à ce qu’une version prenne en charge votre build."
-          }
-        }
-      }
-    },
-    "Steam will update the game on %@, or when you start it. Some Script Extender features may turn off until a release supports the new build." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Steam mettra le jeu à jour le %@, ou quand vous le lancerez. Certaines fonctions du Script Extender pourraient être désactivées jusqu’à ce qu’une version prenne en charge le nouveau build."
-          }
-        }
-      }
-    },
-    "Steam has an update for the game and installs it when you start it. Some Script Extender features may turn off until a release supports the new build." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Steam a une mise à jour pour le jeu et l’installe quand vous le lancez. Certaines fonctions du Script Extender pourraient être désactivées jusqu’à ce qu’une version prenne en charge le nouveau build."
           }
         }
       }

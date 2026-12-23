@@ -24,14 +24,14 @@ struct ScriptExtenderSettings: View {
                 LabeledContent("Script Extender") {
                     statusLabel
                 }
-                if let build = model.scriptExtenderGame?.build {
+                if let build = model.gameBuild {
                     LabeledContent("Game build") { Text(verbatim: build) }
                 }
                 if let installed = model.scriptExtender?.release.source {
                     LabeledContent("Installed from") { Text(verbatim: installed.repository) }
                 }
                 compatibility
-                if model.scriptExtenderIsActive, let update = model.gameUpdate { warning(Text(update.warning)) }
+                if model.scriptExtenderIsActive, let update = model.gameUpdate { warning(Text(update.explanation(withScriptExtender: true))) }
                 if let task = model.scriptExtenderTask {
                     HStack {
                         if let progress = model.scriptExtenderProgress {
@@ -87,10 +87,12 @@ struct ScriptExtenderSettings: View {
                         }
                     }
                     Link("Release Notes", destination: latest.pageURL)
-                } else {
-                    Text("Not checked yet.").foregroundStyle(.secondary)
                 }
-                Button("Check Now") { Task { await model.checkScriptExtenderRelease() } }
+                HStack(spacing: 10) {
+                    Button("Check Now") { Task { await model.checkScriptExtenderRelease() } }
+                        .disabled(model.checkingScriptExtender != nil)
+                    checkStatus
+                }
             }
 
             Section {
@@ -129,6 +131,23 @@ struct ScriptExtenderSettings: View {
         }
     }
 
+    /// Beside Check Now: a bar while GitHub is asked, then how it went.
+    @ViewBuilder
+    private var checkStatus: some View {
+        if model.checkingScriptExtender != nil {
+            ProgressView().progressViewStyle(.linear).frame(width: 120)
+            Text("Checking…").foregroundStyle(.secondary)
+        } else if let error = model.scriptExtenderCheckError {
+            Label("Couldn't check: \(error)", systemImage: "exclamationmark.triangle")
+                .font(.callout)
+                .foregroundStyle(.orange)
+        } else if let date = model.lastScriptExtenderCheck {
+            Text("Checked \(date.formatted(date: .omitted, time: .shortened))").foregroundStyle(.secondary)
+        } else {
+            Text("Not checked yet.").foregroundStyle(.secondary)
+        }
+    }
+
     /// The installed Script Extender, or else the latest release, doesn't
     /// support the game's build.
     @ViewBuilder
@@ -137,7 +156,7 @@ struct ScriptExtenderSettings: View {
             if model.scriptExtenderSupportsGame == false {
                 warning(Text("The installed Script Extender was made for game build \(model.scriptExtenderMadeFor), not yours. It runs in a limited mode, with some features off, until a release supports your build."))
             }
-        } else if let build = model.scriptExtenderGame?.build, let latest = model.scriptExtenderLatest, latest.supports(gameBuild: build) == false {
+        } else if let build = model.gameBuild, let latest = model.scriptExtenderLatest, latest.supports(gameBuild: build) == false {
             warning(Text("Version \(latest.version) was made for game build \(latest.gameBuilds.joined(separator: ", ")), not yours. It may run in a limited mode, with some features off, until a release supports your build."))
         }
     }

@@ -92,7 +92,10 @@ public enum ScriptExtenderMac {
     public static func latestRelease(from source: ScriptExtenderSource) async throws -> ScriptExtenderRelease {
         let release: GitHubRelease
         do {
-            release = try await GitHubRelease.latest(owner: source.owner, repo: repositoryName, options: DownloadOptions(userAgent: userAgent))
+            // Someone may be watching the progress bar: about 30 seconds at
+            // most when nothing answers (a firewall), not the usual minutes.
+            let options = DownloadOptions(userAgent: userAgent, retry: RetryPolicy(attempts: 2), timeout: 15)
+            release = try await GitHubRelease.latest(owner: source.owner, repo: repositoryName, options: options)
         } catch is DownloadError {
             throw URLError(.badServerResponse)
         }
@@ -177,7 +180,7 @@ public enum ScriptExtenderMac {
         var backup: URL { macOSFolder.appending(path: "Baldur's Gate 3" + ScriptExtenderMac.backupSuffix) }
 
         public var build: String? {
-            Bundle(url: app)?.infoDictionary?["CFBundleVersion"] as? String
+            GamePaths.infoValue("CFBundleVersion", of: app)
         }
 
         public var hasLibrary: Bool { FileManager.default.fileExists(atPath: library.path(percentEncoded: false)) }

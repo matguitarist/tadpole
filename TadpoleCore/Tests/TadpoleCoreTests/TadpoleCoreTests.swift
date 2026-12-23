@@ -557,6 +557,18 @@ import Testing
         #expect(try pending(flags: 4) == nil)
     }
 
+    /// Steam can update the game while Tadpole is open.
+    @Test func readsTheVersionAgainAfterAnUpdate() throws {
+        let app = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).app", directoryHint: .isDirectory)
+        defer { try? FileManager.default.removeItem(at: app) }
+        try FileManager.default.createDirectory(at: app.appending(path: "Contents"), withIntermediateDirectories: true)
+        for build in ["4.1.1.7631656", "4.1.1.7854485"] {
+            try PropertyListSerialization.data(fromPropertyList: ["CFBundleVersion": build], format: .xml, options: 0)
+                .write(to: app.appending(path: "Contents/Info.plist"))
+            #expect(ScriptExtenderMac.Game(app: app).build == build)
+        }
+    }
+
     @Test func ignoresGamesOutsideSteam() {
         #expect(GameUpdate.pending(for: URL(filePath: "/Applications/Baldur's Gate 3.app")) == nil)
     }

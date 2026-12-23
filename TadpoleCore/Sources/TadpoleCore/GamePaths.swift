@@ -1,6 +1,7 @@
 // Where BG3 keeps its mods and settings on macOS, and the game itself.
 
 import Foundation
+import SteamKit
 
 public struct GamePaths: Sendable {
     /// ~/Documents/Larian Studios/Baldur's Gate 3
@@ -36,4 +37,16 @@ public struct GamePaths: Sendable {
     public static let steamAppID = "1086940"
     /// The Mac game's bundle id (Steam build 4.1.1, Patch 8).
     public static let bundleIdentifier = "com.larian.bg3"
+
+    /// The game's page in Steam's library, where its update can be started.
+    public static var steamPage: URL { SteamLink.libraryPage(appID: steamAppID) }
+
+    /// A value from an app's Info.plist, read from the disk each time: Bundle
+    /// keeps what it read first, so a game updated while Tadpole is open
+    /// would keep its old version.
+    public static func infoValue(_ key: String, of app: URL) -> String? {
+        guard let data = try? Data(contentsOf: app.appending(path: "Contents/Info.plist")),
+              let info = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any] else { return nil }
+        return info[key] as? String
+    }
 }
