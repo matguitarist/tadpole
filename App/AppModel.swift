@@ -2,6 +2,7 @@
 // which says which of them load and in what order.
 
 import AppKit
+import LogKitUI
 import Observation
 import TadpoleCore
 import UniformTypeIdentifiers
@@ -61,6 +62,9 @@ final class AppModel {
     var lastScriptLog: ScriptExtenderLog?
     var lastScriptLogDate: Date?
     var lastPlayReport: PlayReport?
+    /// The Script Extender Log page's: here, so its filters and Clear survive
+    /// switching pages (ScriptExtenderLogView).
+    let scriptExtenderLog = LogViewerModel.scriptExtender()
     private(set) var gameStartedAt: Date?
     /// Named load orders, one in use (AppModel+Profiles).
     var profileStore = ProfileStore.load(from: AppModel.profilesFile)

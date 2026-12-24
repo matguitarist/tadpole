@@ -4,6 +4,76 @@
     "" : {
 
     },
+    "Mods loaded: %lld" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mods chargés : %lld"
+          }
+        }
+      }
+    },
+    "Script Extender mods: %lld" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mods Script Extender : %lld"
+          }
+        }
+      }
+    },
+    "Mods listed as Script Extender mods by mistake" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mods listés par erreur comme mods Script Extender"
+          }
+        }
+      }
+    },
+    "What the Script Extender is telling you" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce que vous dit le Script Extender"
+          }
+        }
+      }
+    },
+    "**What the Script Extender is telling you**, at the top, sums up the session: on a game build the release wasn't made for, **Limited mode** and what's turned off, and any mods listed as Script Extender mods by mistake (it sometimes matches a mod to another mod's scripts), which aren't counted." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Ce que vous dit le Script Extender**, en haut, résume la session : sur un build du jeu pour lequel la version n’a pas été faite, le **Mode limité** et ce qui est désactivé, et les mods listés par erreur comme mods Script Extender (il associe parfois un mod aux scripts d’un autre), qui ne sont pas comptés."
+          }
+        }
+      }
+    },
+    "Each time the game runs with it, the Script Extender writes a log, like SMAPI's for Stardew Valley. **Script Extender Log** (⌘6) shows the latest one, updating while you play: which mods it loaded, and errors and warnings grouped by mod. Click a mod or part under **Problems** to see only its messages, or press ⌘G to go to the next problem. **Clear** (⌘K) hides what's there so far, without changing the file, so you can see what one action logs. **Log File** shows earlier games." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque fois que le jeu tourne avec lui, le Script Extender écrit un journal, comme celui de SMAPI pour Stardew Valley. **Journal du Script Extender** (⌘6) affiche le dernier, mis à jour pendant que vous jouez : les mods qu’il a chargés, et les erreurs et avertissements regroupés par mod. Cliquez sur un mod ou une partie sous **Problèmes** pour ne voir que ses messages, ou appuyez sur ⌘G pour aller au problème suivant. **Effacer** (⌘K) masque ce qui s’y trouve déjà, sans modifier le fichier, pour voir ce qu’une action enregistre. **Fichier journal** affiche les parties précédentes."
+          }
+        }
+      }
+    },
+    "When you report a problem to a mod's author, attach the log: **Share → Export Log…** saves a copy, and **Share → Copy Shown Messages** copies only what you filtered." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quand vous signalez un problème à l’auteur d’un mod, joignez le journal : **Partager → Exporter le journal…** en enregistre une copie, et **Partager → Copier les messages affichés** copie seulement ce que vous avez filtré."
+          }
+        }
+      }
+    },
     "update available" : {
       "localizations" : {
         "fr" : {
@@ -656,16 +726,6 @@
         }
       }
     },
-    "%lld lines" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld lignes"
-          }
-        }
-      }
-    },
     "%lld mod updates available" : {
       "localizations" : {
         "fr" : {
@@ -1118,16 +1178,6 @@
         }
       }
     },
-    "All Parts" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toutes les parties"
-          }
-        }
-      }
-    },
     "Already know Tadpole? Skip setup" : {
       "localizations" : {
         "fr" : {
@@ -1564,16 +1614,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "BG3SE-macOS"
-          }
-        }
-      }
-    },
-    "BG3SE-macOS %@" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "BG3SE-macOS %@"
           }
         }
       }
@@ -2224,16 +2264,6 @@
         }
       }
     },
-    "Debug" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Débogage"
-          }
-        }
-      }
-    },
     "Default" : {
       "localizations" : {
         "fr" : {
@@ -2464,16 +2494,6 @@
         }
       }
     },
-    "Each time the game runs with it, the Script Extender writes a log, like SMAPI's for Stardew Valley. **Script Extender Log** (⌘6) shows the latest one, updating while you play: which mods it loaded, and errors and warnings grouped by mod. Click a mod or part under **Problems** to see only its warnings and errors (**Show All** goes back); **Sessions** shows earlier games. Attach the log file (**Show in Finder**) when you report a problem to a mod's author." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chaque fois que le jeu tourne avec lui, le Script Extender écrit un journal, comme celui de SMAPI pour Stardew Valley. **Journal du Script Extender** (⌘6) affiche le dernier, mis à jour pendant que vous jouez : les mods qu’il a chargés, et les erreurs et avertissements regroupés par mod. Cliquez sur un mod ou une partie sous **Problèmes** pour ne voir que ses avertissements et erreurs (**Tout afficher** revient en arrière) ; **Sessions** affiche les parties précédentes. Joignez le fichier du journal (**Afficher dans le Finder**) quand vous signalez un problème à l’auteur d’un mod."
-          }
-        }
-      }
-    },
     "Endorse" : {
       "localizations" : {
         "fr" : {
@@ -2500,26 +2520,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Recommandé"
-          }
-        }
-      }
-    },
-    "errors" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "erreurs"
-          }
-        }
-      }
-    },
-    "Errors" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erreurs"
           }
         }
       }
@@ -2670,16 +2670,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dossiers dans le dossier Mods"
-          }
-        }
-      }
-    },
-    "Follow" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suivre"
           }
         }
       }
@@ -2844,26 +2834,6 @@
         }
       }
     },
-    "Hide messages the log repeats more than %lld times" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Masquer les messages que le journal répète plus de %lld fois"
-          }
-        }
-      }
-    },
-    "Hide repeated lines" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Masquer les lignes répétées"
-          }
-        }
-      }
-    },
     "Honour" : {
       "localizations" : {
         "fr" : {
@@ -2950,16 +2920,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Utilisé"
-          }
-        }
-      }
-    },
-    "Info" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Infos"
           }
         }
       }
@@ -3936,16 +3896,6 @@
         }
       }
     },
-    "mods loaded" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "mods chargés"
-          }
-        }
-      }
-    },
     "Mods made for an older version of the game can stop working after a game update. Check the mod's Nexus page." : {
       "localizations" : {
         "fr" : {
@@ -4506,16 +4456,6 @@
         }
       }
     },
-    "On a game build the release wasn't made for, an orange **Limited mode** banner at the top lists what's turned off. Mods listed by the Script Extender by mistake (it sometimes matches a mod to another mod's scripts) are noted and not counted." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sur un build du jeu pour lequel la version n’a pas été faite, un bandeau orange **Mode limité** en haut liste ce qui est désactivé. Les mods listés par erreur par le Script Extender (il associe parfois un mod aux scripts d’un autre) sont signalés et ne sont pas comptés."
-          }
-        }
-      }
-    },
     "Once a download starts, the browser closes and the download goes on in the sidebar's **Downloads** list. You can keep the browser open in **Settings → Nexus Mods**." : {
       "localizations" : {
         "fr" : {
@@ -4572,16 +4512,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvrir dans le navigateur par défaut"
-          }
-        }
-      }
-    },
-    "Open Logs Folder" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ouvrir le dossier des journaux"
           }
         }
       }
@@ -4796,16 +4726,6 @@
         }
       }
     },
-    "Part" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Partie"
-          }
-        }
-      }
-    },
     "Paste" : {
       "localizations" : {
         "fr" : {
@@ -4892,16 +4812,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Premium : les mods se téléchargent et s’installent tout de suite."
-          }
-        }
-      }
-    },
-    "Problems:" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Problèmes :"
           }
         }
       }
@@ -5416,16 +5326,6 @@
         }
       }
     },
-    "Script Extender mods" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "mods Script Extender"
-          }
-        }
-      }
-    },
     "Script Extender mods need it for their scripted features. Install the macOS version in Settings." : {
       "localizations" : {
         "fr" : {
@@ -5466,16 +5366,6 @@
         }
       }
     },
-    "Scroll to new lines as the game writes them" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Défiler jusqu’aux nouvelles lignes à mesure que le jeu les écrit"
-          }
-        }
-      }
-    },
     "Search" : {
       "localizations" : {
         "fr" : {
@@ -5502,16 +5392,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rechercher des mods"
-          }
-        }
-      }
-    },
-    "Search the log" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rechercher dans le journal"
           }
         }
       }
@@ -5546,16 +5426,6 @@
         }
       }
     },
-    "Sessions" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sessions"
-          }
-        }
-      }
-    },
     "Settings" : {
       "localizations" : {
         "fr" : {
@@ -5582,26 +5452,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Assistant de configuration…"
-          }
-        }
-      }
-    },
-    "Show All" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tout afficher"
-          }
-        }
-      }
-    },
-    "Show all lines again" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Afficher de nouveau toutes les lignes"
           }
         }
       }
@@ -5736,48 +5586,12 @@
         }
       }
     },
-    "Show the log file in Finder" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Afficher le fichier du journal dans le Finder"
-          }
-        }
-      }
-    },
-    "Show the log of an earlier game session" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Afficher le journal d’une partie précédente"
-          }
-        }
-      }
-    },
     "Show this mod's page" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Afficher la page de ce mod"
-          }
-        }
-      }
-    },
-    "Showing the %lld warnings and errors from %@." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Showing the %1$lld warnings and errors from %2$@."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Affichage des %lld avertissements et erreurs de %@."
           }
         }
       }
@@ -6952,26 +6766,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Occultiste"
-          }
-        }
-      }
-    },
-    "warnings" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "avertissements"
-          }
-        }
-      }
-    },
-    "Warnings" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Avertissements"
           }
         }
       }

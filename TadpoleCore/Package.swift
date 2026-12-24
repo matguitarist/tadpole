@@ -15,6 +15,7 @@ let package = Package(
         .package(url: "https://github.com/matguitarist/DownloadKit", from: "0.5.0"),
         .package(url: "https://github.com/matguitarist/NexusKit", from: "0.3.0"),
         .package(url: "https://github.com/matguitarist/SteamKit", from: "0.4.0"),
+        .package(url: "https://github.com/matguitarist/LogKit", from: "0.8.1"),
     ],
     targets: [
         .target(name: "TadpoleCore", dependencies: [
@@ -23,6 +24,7 @@ let package = Package(
             .product(name: "DownloadKit", package: "DownloadKit"),
             .product(name: "NexusKit", package: "NexusKit"),
             .product(name: "SteamKit", package: "SteamKit"),
+            .product(name: "LogKit", package: "LogKit"),
         ]),
         .testTarget(name: "TadpoleCoreTests", dependencies: [
             "TadpoleCore",
@@ -30,6 +32,7 @@ let package = Package(
             .product(name: "ArchiveKit", package: "ArchiveKit"),
             .product(name: "DownloadKit", package: "DownloadKit"),
             .product(name: "NexusKit", package: "NexusKit"),
+            .product(name: "LogKit", package: "LogKit"),
         ]),
     ]
 )

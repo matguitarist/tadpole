@@ -4,34 +4,24 @@
 //   [2026-07-30 23:17:09.501] [INFO ] [Console] Client 0 connected
 // after a header naming the version and the session.
 
+// LogKit reads and shows it; this adds what the Script Extender's messages say.
+
 import Foundation
+import LogKit
+
+extension LogEntry {
+    /// The mod a problem comes from, when its message names a file in
+    /// one ("…/Mods/MCM/ScriptExtender/Lua/…" or "Mods/MCM/…").
+    public var modFolder: String? {
+        guard let range = message.range(of: "Mods/") else { return nil }
+        let rest = message[range.upperBound...]
+        var folder = String(rest.prefix { $0 != "/" && $0 != ")" && $0 != ":" && $0 != " " })
+        if folder.lowercased().hasSuffix(".pak") { folder.removeLast(4) }
+        return folder.isEmpty ? nil : folder
+    }
+}
 
 public struct ScriptExtenderLog: Sendable {
-    public enum Level: String, CaseIterable, Comparable, Sendable {
-        case debug = "DEBUG", info = "INFO", warn = "WARN", error = "ERROR"
-
-        private var rank: Int { Self.allCases.firstIndex(of: self)! }
-        public static func < (a: Level, b: Level) -> Bool { a.rank < b.rank }
-    }
-
-    public struct Entry: Identifiable, Hashable, Sendable {
-        public let id: Int          // line number
-        public let time: String     // "23:17:09.501"
-        public let level: Level
-        public let module: String   // Lua, Mod, Osiris…
-        public internal(set) var message: String
-
-        /// The mod a problem comes from, when its message names a file in
-        /// one ("…/Mods/MCM/ScriptExtender/Lua/…" or "Mods/MCM/…").
-        public var modFolder: String? {
-            guard let range = message.range(of: "Mods/") else { return nil }
-            let rest = message[range.upperBound...]
-            var folder = String(rest.prefix { $0 != "/" && $0 != ")" && $0 != ":" && $0 != " " })
-            if folder.lowercased().hasSuffix(".pak") { folder.removeLast(4) }
-            return folder.isEmpty ? nil : folder
-        }
-    }
-
     /// Errors and warnings from one source: a mod, or else a part of the
     /// Script Extender.
     public struct ProblemGroup: Identifiable, Hashable, Sendable {
@@ -39,13 +29,15 @@ public struct ScriptExtenderLog: Sendable {
         public let isMod: Bool
         public let errors: Int
         public let warnings: Int
-        public let first: Entry
+        public let first: LogEntry
         public var id: String { (isMod ? "mod:" : "module:") + source }
     }
 
     public var version: String?
     public var session: String?
-    public var entries: [Entry] = []
+    /// A problem that names a mod has the mod as its source; every other
+    /// message has its part of the Script Extender (Lua, Mod, Osiris…).
+    public let entries: [LogEntry]
     /// From the "=== Enabled Mods ===" block.
     public var enabledMods: [String] = []
     /// Mods the Script Extender found Lua scripts in ("[SE] name"), without
@@ -76,42 +68,53 @@ public struct ScriptExtenderLog: Sendable {
     /// For a mod's script folders (PakMod.scriptFolders).
     public func scriptStatus(forFolders folders: [String]) -> ScriptStatus {
         let lowered = Set(folders.map { $0.lowercased() })
-        let errors = entries.count { $0.level == .error && ($0.modFolder.map { lowered.contains($0.lowercased()) } ?? false) }
+        let errors = entries.count { $0.level >= .error && ($0.modFolder.map { lowered.contains($0.lowercased()) } ?? false) }
         if errors > 0 { return .errors(errors) }
         return loadedScriptFolders.contains { lowered.contains($0.lowercased()) } ? .loaded : .notLoaded
     }
 
     public init(_ text: String) {
+        self.init(entries: LineLogParser(parseLine: Self.parseLine, finish: Self.nameMods).parse(text).entries)
+    }
+
+    public init(contentsOf url: URL) throws {
+        let data = try Data(contentsOf: url)
+        self.init(String(decoding: data, as: UTF8.self))
+    }
+
+    /// Entries read by `parser`.
+    public init(entries: [LogEntry]) {
+        self.entries = entries
+        // The lines before the first message: "=== BG3SE-macOS v0.44.0 ===", "Session: …".
+        if let header = entries.first, header.time == nil {
+            for line in header.message.split(separator: "\n") {
+                if version == nil, line.hasPrefix("=== "), line.hasSuffix(" ===") {
+                    version = line.split(separator: " ").first { $0.hasPrefix("v") && $0.dropFirst().first?.isNumber == true }.map { String($0.dropFirst()) }
+                } else if line.hasPrefix("Session: ") {
+                    session = String(line.dropFirst(9))
+                }
+            }
+        }
         var currentBlock: String?
         var resolvedFolders: [String: String] = [:]
-        var lineNumber = 0
-        for rawLine in text.split(separator: "\n", omittingEmptySubsequences: false) {
-            lineNumber += 1
-            let line = rawLine.hasSuffix("\r") ? rawLine.dropLast() : rawLine
-            if let entry = Self.parse(line, number: lineNumber) {
-                entries.append(entry)
-                noteCompatibility(entry)
-                if entry.message.hasPrefix("Loaded from PAK: "), let folder = entry.modFolder { loadedScriptFolders.insert(folder) }
-                // The mod lists are logged as blocks of INFO lines.
-                let message = entry.message
-                if message.hasPrefix("=== ") {
-                    currentBlock = message.contains("Enabled Mods") ? "enabled" : message.contains("SE Mods") ? "se" : nil
-                } else if currentBlock == "enabled", let name = Self.listItem(message, marker: "]") {
-                    if !name.hasSuffix("(base game)") { enabledMods.append(name) }
-                } else if currentBlock == "se", let resolved = Self.resolvedViaPak(message) {
-                    resolvedFolders[resolved.mod] = resolved.folder
-                } else if currentBlock == "se", message.hasPrefix("  [SE] ") {
-                    let name = message.dropFirst(7).components(separatedBy: " (from").first ?? ""
-                    if !name.isEmpty, !scriptExtenderMods.contains(name) { scriptExtenderMods.append(name) }
-                }
-            } else if line.hasPrefix("=== "), line.hasSuffix(" ==="), version == nil {
-                // "=== BG3SE-macOS v0.44.0 ==="
-                version = line.split(separator: " ").first { $0.hasPrefix("v") && $0.dropFirst().first?.isNumber == true }.map { String($0.dropFirst()) }
-            } else if line.hasPrefix("Session: ") {
-                session = String(line.dropFirst(9))
-            } else if !line.isEmpty, !line.hasPrefix("===="), !entries.isEmpty, !line.hasPrefix("Log ") {
-                entries[entries.count - 1].message += "\n" + line  // a message on several lines
+        // The same few messages come ten times a second: each is read once.
+        var seen: Set<String> = []
+        for entry in entries where entry.time != nil {
+            let message = entry.message
+            // The mod lists are logged as blocks of INFO lines.
+            if message.hasPrefix("=== ") {
+                currentBlock = message.contains("Enabled Mods") ? "enabled" : message.contains("SE Mods") ? "se" : nil
+            } else if currentBlock == "enabled", let name = Self.listItem(message, marker: "]") {
+                if !name.hasSuffix("(base game)") { enabledMods.append(name) }
+            } else if currentBlock == "se", let resolved = Self.resolvedViaPak(message) {
+                resolvedFolders[resolved.mod] = resolved.folder
+            } else if currentBlock == "se", message.hasPrefix("  [SE] ") {
+                let name = message.dropFirst(7).components(separatedBy: " (from").first ?? ""
+                if !name.isEmpty, !scriptExtenderMods.contains(name) { scriptExtenderMods.append(name) }
             }
+            guard seen.insert(message).inserted else { continue }
+            noteCompatibility(entry)
+            if message.hasPrefix("Loaded from PAK: "), let folder = entry.modFolder { loadedScriptFolders.insert(folder) }
         }
         findMisattributions(resolvedFolders)
     }
@@ -149,7 +152,7 @@ public struct ScriptExtenderLog: Sendable {
         ("Functor hooks SKIPPED", "Spell and status functors"),
     ]
 
-    private mutating func noteCompatibility(_ entry: Entry) {
+    private mutating func noteCompatibility(_ entry: LogEntry) {
         let message = entry.message
         // "[WARN] Detected: 4.1.1.7631656 | Expected: 4.1.1.7398727"
         if let range = message.range(of: "Detected: "), let expected = message.range(of: " | Expected: ") {
@@ -162,19 +165,37 @@ public struct ScriptExtenderLog: Sendable {
         }
     }
 
-    public init(contentsOf url: URL) throws {
-        let data = try Data(contentsOf: url)
-        self.init(String(decoding: data, as: UTF8.self))
+    // MARK: Reading
+
+    /// For the log viewer: the Script Extender's lines, with facts for its
+    /// header and findings in plain words from `describe` (the app has the
+    /// strings).
+    public static func parser(
+        describe: @escaping @Sendable (ScriptExtenderLog) -> (metadata: [LogMetadata], insights: [LogInsight])
+    ) -> LineLogParser {
+        LineLogParser(parseLine: parseLine) { document in
+            nameMods(&document)
+            (document.metadata, document.insights) = describe(ScriptExtenderLog(entries: document.entries))
+        }
+    }
+
+    /// Warnings and errors that name a mod get it as their source, so the
+    /// viewer groups them by mod. Only once a message is whole: the mod is
+    /// often named in its stack traceback.
+    private static func nameMods(_ document: inout LogDocument) {
+        for index in document.entries.indices where document.entries[index].isProblem {
+            if let mod = document.entries[index].modFolder { document.entries[index].source = mod }
+        }
     }
 
     /// "[2026-07-30 23:17:09.501] [INFO ] [Console] message"
-    static func parse(_ line: Substring, number: Int) -> Entry? {
+    static func parseLine(_ line: Substring) -> ParsedLine? {
         guard line.first == "[", let timeEnd = line.firstIndex(of: "]") else { return nil }
         let stamp = line[line.index(after: line.startIndex)..<timeEnd]
         var rest = line[line.index(after: timeEnd)...].drop { $0 == " " }
         guard rest.first == "[", let levelEnd = rest.firstIndex(of: "]") else { return nil }
         let levelText = rest[rest.index(after: rest.startIndex)..<levelEnd].trimmingCharacters(in: .whitespaces)
-        guard let level = Level(rawValue: levelText) else { return nil }
+        guard var level = LogLevel(code: levelText) else { return nil }
         rest = rest[rest.index(after: levelEnd)...].drop { $0 == " " }
         var module = ""
         if rest.first == "[", let moduleEnd = rest.firstIndex(of: "]") {
@@ -185,15 +206,14 @@ public struct ScriptExtenderLog: Sendable {
         let time = stamp.split(separator: " ").last.map(String.init) ?? String(stamp)
         // Some warnings and errors are written at INFO level with the real
         // level in the message: "[WARN] …", "[Level] WARN: …".
-        var effective = level
-        if level < .warn {
-            if message.hasPrefix("[ERROR]") || message.contains("] ERROR: ") { effective = .error }
+        if level < .warning {
+            if message.hasPrefix("[ERROR]") || message.contains("] ERROR: ") { level = .error }
             else if message.hasPrefix("[WARN]") || message.contains("] WARN: ") {
                 // Not the "[WARN] =====" lines framing a warning.
-                if !message.dropFirst(6).allSatisfy({ $0 == "=" || $0 == " " }) { effective = .warn }
+                if !message.dropFirst(6).allSatisfy({ $0 == "=" || $0 == " " }) { level = .warning }
             }
         }
-        return Entry(id: number, time: time, level: effective, module: module, message: message)
+        return ParsedLine(time: time, level: level, source: module, message: message)
     }
 
     /// "  [3] Tav's Hairpack" → "Tav's Hairpack"
@@ -205,22 +225,22 @@ public struct ScriptExtenderLog: Sendable {
         return name.isEmpty ? nil : name
     }
 
-    public var errorCount: Int { entries.count { $0.level == .error } }
-    public var warningCount: Int { entries.count { $0.level == .warn } }
+    public var errorCount: Int { entries.count { $0.level >= .error } }
+    public var warningCount: Int { entries.count { $0.level == .warning } }
 
     /// Errors and warnings by mod (when the message names one) or by part,
     /// most errors first.
     public var problemGroups: [ProblemGroup] {
         var order: [String] = []
-        var groups: [String: (isMod: Bool, errors: Int, warnings: Int, first: Entry)] = [:]
-        for entry in entries where entry.level >= .warn {
+        var groups: [String: (isMod: Bool, errors: Int, warnings: Int, first: LogEntry)] = [:]
+        for entry in entries where entry.isProblem {
             let mod = entry.modFolder
-            let key = mod.map { "mod:" + $0 } ?? "module:" + entry.module
+            let key = mod.map { "mod:" + $0 } ?? "module:" + entry.source
             if groups[key] == nil {
                 order.append(key)
                 groups[key] = (mod != nil, 0, 0, entry)
             }
-            if entry.level == .error { groups[key]!.errors += 1 } else { groups[key]!.warnings += 1 }
+            if entry.level >= .error { groups[key]!.errors += 1 } else { groups[key]!.warnings += 1 }
         }
         return order.compactMap { key in
             groups[key].map { ProblemGroup(source: String(key.drop { $0 != ":" }.dropFirst()), isMod: $0.isMod,
@@ -232,12 +252,4 @@ public struct ScriptExtenderLog: Sendable {
     // MARK: Files
 
     public static var latestURL: URL { ScriptExtenderMac.logsFolder.appending(path: "latest.log") }
-
-    /// Session logs, newest first.
-    public static func sessionLogs(in folder: URL = ScriptExtenderMac.logsFolder) -> [URL] {
-        let files = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.contentModificationDateKey])) ?? []
-        return files
-            .filter { $0.pathExtension == "log" && $0.lastPathComponent != "latest.log" }
-            .sorted { $0.lastPathComponent > $1.lastPathComponent }  // bg3se_YYYY-MM-DD_HH-MM-SS.log
-    }
 }

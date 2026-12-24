@@ -1,5 +1,5 @@
 {
-  "originHash" : "fe590f05cc6647464474121bc2992aed6502fcba31f4ece159441143ca6aaebb",
+  "originHash" : "ce4b998273d2b98ef8201761505ca9a717a5d949ad2f2c58ec4ddf09dc4aea5d",
   "pins" : [
     {
       "identity" : "appshellkit",
@@ -35,6 +35,15 @@
       "state" : {
         "revision" : "9c034cdbf9bc2fffcef5ebd69a38a4c1d1f3e54b",
         "version" : "0.5.0"
+      }
+    },
+    {
+      "identity" : "logkit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/matguitarist/LogKit",
+      "state" : {
+        "revision" : "73d1d89113b74f692e70c794cf22f497f4d432dd",
+        "version" : "0.8.1"
       }
     },
     {

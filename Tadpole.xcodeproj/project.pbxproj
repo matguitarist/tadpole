@@ -41,6 +41,7 @@
 		C612E085EA8CC69FE662C3FE /* AppModel+Nexus.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7409FB401E6011ADF7EC422 /* AppModel+Nexus.swift */; };
 		C7DE3D50457244BD93696B02 /* LoadOrderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52712E02D25288AD3401FEFB /* LoadOrderView.swift */; };
 		D240846B996329B3F045F716 /* TadpoleApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36174C53F93B04A0EC3C4486 /* TadpoleApp.swift */; };
+		D4D4A5FF5A9C8B7FD46FE3E3 /* LogKitUI in Frameworks */ = {isa = PBXBuildFile; productRef = ADAE32C670FEEB98DCF57D4C /* LogKitUI */; };
 		D91E4B84D45D003E872E6A43 /* ProfilesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7FCE6388438684079BCF58D /* ProfilesView.swift */; };
 		DEEFB95A8A65FD8160332F63 /* AppMenus.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CA14DF102BC1312B051ADDB /* AppMenus.swift */; };
 		DEFA51D8F5E45F024256EB31 /* HelpView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BAF40FB04F9897722528FBF /* HelpView.swift */; };
@@ -107,6 +108,7 @@
 				8C1A7CB6CB481301C7A3C44A /* AppShellUpdates in Frameworks */,
 				B1DE4DA73E14E9D5E505E695 /* AppShellDesign in Frameworks */,
 				62080B1ABBB1F193B0C811D6 /* PictureKitUI in Frameworks */,
+				D4D4A5FF5A9C8B7FD46FE3E3 /* LogKitUI in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -207,6 +209,7 @@
 				4224A6492AA66DAD983C0B8D /* AppShellUpdates */,
 				964B28940AD51A65D24A80B4 /* AppShellDesign */,
 				06C8327E5C9EEA01FC4A6447 /* PictureKitUI */,
+				ADAE32C670FEEB98DCF57D4C /* LogKitUI */,
 			);
 			productName = Tadpole;
 			productReference = 84F71A329F8DF8CA9FFAD525 /* Tadpole.app */;
@@ -239,6 +242,7 @@
 			packageReferences = (
 				7C64E233B14C0EC86D5A7790 /* XCRemoteSwiftPackageReference "AppShellKit" */,
 				86B2E5804E100D7FD6210880 /* XCRemoteSwiftPackageReference "FileKit" */,
+				F921670EABB399622651AF20 /* XCRemoteSwiftPackageReference "LogKit" */,
 				E4B91DFFCC6BF63CFD69B8BA /* XCRemoteSwiftPackageReference "NexusKit" */,
 				9D8E15BB6D38D2BE15183DDA /* XCRemoteSwiftPackageReference "PictureKit" */,
 				4E3BB8D2A2755FF92FD9BFA0 /* XCLocalSwiftPackageReference "TadpoleCore" */,
@@ -545,6 +549,14 @@
 				minimumVersion = 0.3.0;
 			};
 		};
+		F921670EABB399622651AF20 /* XCRemoteSwiftPackageReference "LogKit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/matguitarist/LogKit";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 0.8.1;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -562,6 +574,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 7C64E233B14C0EC86D5A7790 /* XCRemoteSwiftPackageReference "AppShellKit" */;
 			productName = AppShellDesign;
+		};
+		ADAE32C670FEEB98DCF57D4C /* LogKitUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F921670EABB399622651AF20 /* XCRemoteSwiftPackageReference "LogKit" */;
+			productName = LogKitUI;
 		};
 		C5B0A6538B7F0FED1A3909F6 /* FileKit */ = {
 			isa = XCSwiftPackageProductDependency;

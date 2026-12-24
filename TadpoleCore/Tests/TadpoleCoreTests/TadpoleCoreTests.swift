@@ -1,6 +1,7 @@
 import ArchiveKit
 import DownloadKit
 import Foundation
+import LogKit
 import ProcessKit
 import Testing
 @testable import TadpoleCore
@@ -603,11 +604,11 @@ import Testing
         let log = ScriptExtenderLog(Self.sample)
         #expect(log.version == "0.44.0")
         #expect(log.session == "2026-10-16 08:00:00")
-        #expect(log.entries.count == 13)
+        #expect(log.entries.count == 14)  // the header, then the messages
         #expect(log.enabledMods == ["Mod Configuration Menu", "Tav's Hairpack"])
         #expect(log.scriptExtenderMods == ["MCM"])
         let error = log.entries.first { $0.level == .error }
-        #expect(error?.module == "Lua")
+        #expect(error?.source == "MCM")  // the mod its traceback names
         #expect(error?.time == "08:00:03.000")
         #expect(error?.message.hasSuffix("\tin ?") == false)
         #expect(error?.message.contains("stack traceback:") == true)  // continuation lines kept
@@ -620,6 +621,32 @@ import Testing
         #expect(groups.first?.isMod == true)
         #expect(groups.first?.errors == 2)
         #expect(groups.last?.warnings == 1)
+    }
+
+    /// The log page reads what the game adds, not the whole file again.
+    @Test func readsTheSameLogPieceByPiece() throws {
+        let file = FileManager.default.temporaryDirectory.appending(path: "bg3se_\(UUID().uuidString).log")
+        defer { try? FileManager.default.removeItem(at: file) }
+        let parser = ScriptExtenderLog.parser { log in
+            ([LogMetadata(log.version ?? "", symbol: "gearshape.2")], log.unsupportedBuild.map { [LogInsight(id: "limited", level: .warning, title: $0.detected)] } ?? [])
+        }
+        let lines = (Self.sample + "\n" + ScriptExtenderLogCompatibilityTests.sample).split(separator: "\n", omittingEmptySubsequences: false).map { $0 + "\n" }
+        try Data().write(to: file)
+        var tail = try LogFiles.tail(of: file)
+        var document = tail.parse(with: parser)
+        let handle = try FileHandle(forWritingTo: file)
+        for line in lines {
+            try handle.write(contentsOf: Data(line.utf8))
+            let update = try tail.update()
+            document = update.parse(with: parser, previous: document)
+            tail = update.tail
+        }
+        try handle.close()
+        let whole = try LogFiles.load(file, parser: parser)
+        #expect(document.entries == whole.entries)
+        #expect(document.metadata == [LogMetadata("0.44.0", symbol: "gearshape.2")])
+        #expect(document.insights.map(\.title) == ["4.1.1.7631656"])
+        #expect(LogSummary(entries: document.entries).problems.map(\.source).first == "MCM")
     }
 }
 
