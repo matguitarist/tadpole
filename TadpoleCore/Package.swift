@@ -11,7 +11,7 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/matguitarist/ProcessKit", from: "0.5.0"),
-        .package(url: "https://github.com/matguitarist/ArchiveKit", from: "0.4.0"),
+        .package(url: "https://github.com/matguitarist/ArchiveKit", from: "0.4.1"),
         .package(url: "https://github.com/matguitarist/DownloadKit", from: "0.5.0"),
         .package(url: "https://github.com/matguitarist/NexusKit", from: "0.3.0"),
         .package(url: "https://github.com/matguitarist/SteamKit", from: "0.4.0"),
